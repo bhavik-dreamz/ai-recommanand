@@ -70,6 +70,11 @@ saas-control-center/
       audit/
       settings/
       search/
+      alerts/                      # Phase 2 SC09
+      incidents/
+      monitoring/
+      notifications/
+      summaries/
       commands/                    # Phase 2 only
     lib/
       central-db.server.ts
@@ -124,6 +129,10 @@ Primary navigation: Overview, Applications, Connections, Stores, Reports, Operat
 SC01: create-next-app official CLI with TypeScript, App Router, src directory, lint, Tailwind and import alias; inspect current CLI options. Scaffold in temp directory if docs exist, merge without overwriting. Pin package manager and lockfile. Add central DB and synthetic source compose services; only local loopback exposed when needed. Separate DATABASE_URL for central Prisma and source secret references; .env.example placeholders only. Validate environment at server startup, no production defaults. Configure OIDC test provider or explicit blocked auth acceptance when real provider unavailable; never deploy bypass login.
 
 Production: Next.js Node.js server (or standalone Docker build) + separate long-lived worker + managed central PostgreSQL + secret manager + private network/VPN/approved source replicas. Reverse proxy/TLS, private identity-aware access or VPN where appropriate; per-process credentials and egress restrictions. Hosting choice pending; prefer container/VM environment with secure persistent outbound networking for database connector workers. Vercel may host web tier if private connectivity/runtime fit; not a substitute for durable worker. No public source database exposure. Central backup/restore, migration review, metrics, readiness, bounded pools, graceful shutdown, queue retries and redaction. Deploy only on owner approval. No actual infrastructure provisioned.
+
+## 5.1 Phase 2 alerts boundary
+
+SC09 uses durable worker metric evaluations, central incident state, transactional notification outbox and approved outbound channels. Read normalized reporting data, not source writes. Next.js routes are authenticated scope-checked views and validated configuration actions. See ALERTS_AND_INCIDENTS.md. No browser timers or autonomous source changes; separate watchdog for portal itself.
 
 ## 6. Task mapping and validation
 

@@ -11,3 +11,5 @@ Read AGENTS.md, PROJECT_SPEC.md, NEXTJS_ARCHITECTURE.md, DATABASE_CONNECTORS.md,
 - Require OIDC MFA and server-side scoped authorization, private network/TLS and bounded queries. Never trust client source IDs or roles. Do not expose source DB credentials to Next.js Client Components or NEXT_PUBLIC variables.
 - Every new module or setting updates operator documentation and searchable settings registry. Record actual defaults, roles, steps, verification, undo and troubleshooting. No fake metrics or screenshots.
 - No production deployment, credentials collection, source mutations, paid services or unrelated phases without explicit authorization.
+
+- SC09 is Phase 2 only; follow ALERTS_AND_INCIDENTS.md for durable evaluation, deduplicated incident and notification workflows, approved outbound providers, redaction and scoped RBAC. No automatic source writes or live test notifications without approval.

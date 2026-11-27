@@ -25,3 +25,7 @@ Status: planning draft. No live UI or connected source. Verify labels/screenshot
 | Connection state | Draft until tested and approved |
 
 Troubleshooting: invalid credentials -> rotate through DBA; timeout -> verify network/replica/load and approved endpoint; missing fields -> review views/mapping; wrong revenue -> confirm recurring contract vs actual charges/earnings, status and currency; stale data -> last sync/checkpoint; schema changed -> pause and review mapping; logs missing -> source not storing them, optional external telemetry later. Do not share DSNs, tokens or raw customer data with support.
+
+## Phase 2 monitoring
+
+See [Alerts and incident management operator guide](ALERTS_OPERATOR_GUIDE.md) for proposed rule creation, channel verification, incident assignment, maintenance and digest settings. Not yet available. Source DBs stay read-only; missing telemetry is unavailable.

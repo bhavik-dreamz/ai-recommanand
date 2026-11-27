@@ -1,6 +1,6 @@
 # SaaS Control Center — multi-database management portal
 
-Version 1.1 | Planning only | 2026-11-27
+Version 1.2 | Planning only | 2026-11-27
 
 ## 1. Owner decision and scope
 
@@ -98,12 +98,16 @@ If legacy source has no API, Phase 2 may assess an explicitly approved DBA-owned
 | SC06 | 1 | Overview/app/store/billing/usage dashboards, report filters and search |
 | SC07 | 1 | DB-backed logs/jobs/health, audit, retention, secure export and operator help |
 | SC08 | 1 | Security/load/backup tests and first authorized live read-only connection, then additional apps |
-| SC09 | 2 | Alerts, optional external telemetry and AI cost sources |
+| SC09 | 2 | Smart Alerts & Incident Management: rule engine, in-app incidents, approved notification channels, maintenance/escalation/digests and telemetry sources; see ALERTS_AND_INCIDENTS.md |
 | SC10 | 2 | Scoped source command APIs, approval/audit, safe source changes |
 | SC11 | 2 | Extra adapters; optional Partner API for independently verified Shopify billing when needed |
 | SC12 | 3 | Optional aggregate AI operational insights with separate provider approval |
 
 No task started. Do not implement all tasks at once. Separate repo/deployment and no changes to Recommendation app scope. Cursor root rules in .cursor/rules/project.mdc; open only standalone root. Before SC01 owner approves repo setup and OIDC choice; hosting and budget required before production; before SC03/SC08 provide actual DB types and schemas through authorized secure channels, never credentials in chat. Confirm network, retention, source view owners, metrics, permitted roles and commands. Phase 1 first.
+
+## 8.1 Smart Alerts & Incident Management (Phase 2)
+
+Owner-approved SC09 expansion. See [ALERTS_AND_INCIDENTS.md](ALERTS_AND_INCIDENTS.md) for canonical monitoring rules, incident lifecycle, notifications, maintenance windows, health summaries, central schema and acceptance. [Operator guide](ALERTS_OPERATOR_GUIDE.md). Database-first source access stays read-only; unavailable server metrics require approved telemetry. No automatic source remediation, OpenAI dependency or Phase 1 expansion.
 
 ## 9. Acceptance
 Two heterogeneous databases with identical IDs and differing schemas; app/environment isolation, unauthorized access denied, SELECT-only grants, no arbitrary SQL, TLS verification, egress/SSRF tests, credential rotation, timeout/load tests, pagination/dedup/replay/schema drift, stale/unknown UI, conflicting stream mappings, currency and billing reconciliation, no PII or secrets, deletion and backup restore, portal outage independence. Compare actual reports against source dashboards. Every module requires operator guide with actual settings, default, role, setup, verify, disable/undo, troubleshooting and search mapping. No fabricated screenshots or live claims.

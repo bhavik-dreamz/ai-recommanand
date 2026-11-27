@@ -13,6 +13,11 @@ Status: design only, 0/12 tasks complete. This folder is a portable planning han
 - AGENTS.md, CLAUDE.md, .cursor/rules/project.mdc — coding agent instructions.
 - TASKS.md — SC01–SC12 roadmap and acceptance.
 
+## Approved Phase 2 expansion
+
+- [Smart Alerts & Incident Management](ALERTS_AND_INCIDENTS.md) — SC09, not Phase 1.
+- [Alerts operator guide](ALERTS_OPERATOR_GUIDE.md) — planned configuration instructions.
+
 ## Start with Cursor
 
 Create an empty private GitHub repo (suggested name saas-control-center), clone it, then copy **the contents** of docs/platform including hidden .cursor into its root. Commit documentation only. Open new root in Cursor and give the prompt:
