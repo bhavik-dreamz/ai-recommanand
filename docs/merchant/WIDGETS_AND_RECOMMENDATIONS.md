@@ -60,6 +60,8 @@ Path: Widgets > Edit > Design. Plan: all, subject to plan caps. Defaults below a
 
 Choose options, compare responsive preview, save and verify in theme. Changes may appear after cache refresh. Do not paste arbitrary CSS/HTML/JS into fields. If theme styles conflict, reset appearance to defaults or pause the widget and contact support.
 
+For visual element selection, advanced dynamic tags and responsive template customization, see [Design your widget](WIDGET_TEMPLATE_BUILDER.md). Raw HTML/JS/CSS/Liquid is not supported; generated markup is read-only.
+
 ## 4. Placement and activation
 
 Path: Widgets > select widget > Placement / Activate theme. Free home/product; Pro+ collection/cart where supported. Default product page.

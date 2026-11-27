@@ -54,6 +54,7 @@ Adapt generated files rather than replacing the Shopify scaffold. Names below ar
     SUBSCRIPTION_PLANS.md
     ADMIN_UI_AND_SETTINGS.md
     ADMIN_SEARCH_AND_DISCOVERY.md
+    WIDGET_TEMPLATE_BUILDER.md
     DOCUMENTATION_STANDARD.md
     merchant/                      # store owner guides, planned until verified
     templates/                     # new module guide template
@@ -172,6 +173,10 @@ Repository-owned merchant Markdown, typed guide manifest, authenticated help rou
 ## App search boundary
 
 Typed allowlisted setting/route/help registry, local deterministic ranking, authenticated tenant-scoped widget search endpoint; no raw query logs or customer data. Use supported embedded navigation with field anchors and feature-state filtering. Search is read-only; no external provider required. See ADMIN_SEARCH_AND_DISCOVERY.md.
+
+## Widget design boundary
+
+Versioned typed template JSON and fixed app-owned component registry per WIDGET_TEMPLATE_BUILDER.md. Merchant edits data, never executable markup; extension assets render via safe text/property APIs and allowlisted styles. Tenant-scoped template versions, plan enforcement, no preview telemetry; no raw HTML/JS/CSS/Liquid.
 
 ## 7. References
 

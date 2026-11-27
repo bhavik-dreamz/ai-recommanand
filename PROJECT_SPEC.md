@@ -1,6 +1,6 @@
 # Shopify AI Product Recommendation App — Complete Development Specification
 
-**Version:** 1.4 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
+**Version:** 1.5 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
 
 This consolidated Markdown contains all requirements, logical schema, recommendation algorithms, implementation contracts, privacy controls, release plan and coding-agent instructions. Modular sources in docs/ and the original baseline remain editable sources of truth. Later step-specific decisions supersede earlier historical proposals. All defaults are proposed, not production commitments. Commercial pricing, hosting, protected-data approval and live transport/identity/attribution validation remain open. Start with T01 only.
 
@@ -20,6 +20,7 @@ This consolidated Markdown contains all requirements, logical schema, recommenda
 - Part I — Agent instructions
 - Part J — Merchant documentation and Help Center standard
 - Part K — App-wide settings search and feature discovery
+- Part L — Visual and advanced widget template builder
 
 ## Part A — Original scope, architecture and logical database (Steps 1–4)
 
@@ -448,6 +449,7 @@ Adapt generated files rather than replacing the Shopify scaffold. Names below ar
     SUBSCRIPTION_PLANS.md
     ADMIN_UI_AND_SETTINGS.md
     ADMIN_SEARCH_AND_DISCOVERY.md
+    WIDGET_TEMPLATE_BUILDER.md
     DOCUMENTATION_STANDARD.md
     merchant/                      # store owner guides, planned until verified
     templates/                     # new module guide template
@@ -566,6 +568,10 @@ Repository-owned merchant Markdown, typed guide manifest, authenticated help rou
 #### App search boundary
 
 Typed allowlisted setting/route/help registry, local deterministic ranking, authenticated tenant-scoped widget search endpoint; no raw query logs or customer data. Use supported embedded navigation with field anchors and feature-state filtering. Search is read-only; no external provider required. See ADMIN_SEARCH_AND_DISCOVERY.md.
+
+#### Widget design boundary
+
+Versioned typed template JSON and fixed app-owned component registry per WIDGET_TEMPLATE_BUILDER.md. Merchant edits data, never executable markup; extension assets render via safe text/property APIs and allowlisted styles. Tenant-scoped template versions, plan enforcement, no preview telemetry; no raw HTML/JS/CSS/Liquid.
 
 #### 7. References
 
@@ -924,7 +930,7 @@ Search page recommendations and cart drawers are later compatibility work. Use T
 
 #### 7.3 Configuration and rules
 
-Proposed schema extensions to recommendation_widgets: public_key unique per shop, version int, name, strategy, placements, heading/fallbackHeading, layout GRID/CAROUSEL, maxItems 2–12 (default 4), columns desktop/mobile, showPrice, showAddToCart, showImage, hideUnavailable (required true for MVP), enabled, style JSON (validated enums/ranges only), fallbackStrategy, timestamps. Avoid arbitrary merchant HTML/CSS/JS. Theme block settings choose widget key and safe presentation overrides; backend configuration owns strategy/rules. Block uses unique section/block IDs, CSS scoped to app wrapper, no global styles.
+Proposed schema extensions to recommendation_widgets: public_key unique per shop, version int, name, strategy, placements, heading/fallbackHeading, layout GRID/CAROUSEL, maxItems 2–12 (default 4), columns desktop/mobile, showPrice, showAddToCart, showImage, hideUnavailable (required true for MVP), enabled, style JSON (validated enums/ranges only), fallbackStrategy, timestamps. Use WIDGET_TEMPLATE_BUILDER.md for visual and advanced structured templates, dynamic tag registry, responsive preview and trusted component rendering. Never accept or deliver merchant-written HTML/CSS/JS/Liquid. Theme block settings choose widget key and safe presentation overrides; backend configuration owns strategy/rules. Block uses unique section/block IDs, CSS scoped to app wrapper, no global styles.
 
 Rules: type EXCLUDE/PIN/BOOST/CATEGORY_ALLOW/COLLECTION_ALLOW/PRICE_RANGE/COMPATIBILITY; scope shop or widget; validate product GIDs against tenant; priority, enabled, version. Condition/action schema discriminated union, reject unknown fields. Exclusions and safety/availability win; allowed filters intersect; pins by priority and stable ID; cap boosts; preview conflicting rules. Optimistic concurrency (expected version) on edits; invalidate cache; audit sanitized change metadata. Default widgets generated idempotently; do not create duplicates on reinstall.
 
@@ -974,6 +980,8 @@ Public response omits internal scores, IDs and tokens except opaque event refere
 7. When allowed, publish namespaced impression and click events via documented customer event API, or verified proxy transport. Impression only once per item/request after proposed >=50% visible for >=1s (IntersectionObserver, fallback only if meaningful), not merely returned by server; click only on intentional action. Dedup with event ID. Don't transmit events without required permissions. Use signed item reference and bounded expiry, no raw customer identifiers. Order attribution Step 8.
 
 #### 7.6 Tests
+
+Include all WIDGET_TEMPLATE_BUILDER.md template, tag, injection, plan-gate, preview parity and theme tests.
 
 Two dev stores with different themes, mobile/desktop, supported app block and editor preview, uninstall/removal, inactive/expired plan, no consent, no products, market differences, translated currency, multiple variants, sold-out, cart failures, timeout/offline, keyboard/screen reader, XSS payloads in titles/rules, invalid proxy signature, cross-tenant widget key, anonymous cache isolation. Measure storefront performance before/after; no forced layout or blocking script. Record theme support matrix and screenshots from actual tests, not mocks.
 
@@ -1047,7 +1055,7 @@ Persist completed steps from verified state; resumable, skip optional steps, no 
 
 #### 5. Complete widget builder wizard
 
-Step 1 Basics: internal name, widget type, placement (home/product/collection/cart based on plan and theme), enabled state (draft by default), eligible widget key. Step 2 Algorithm: strategy, fallback strategy and honest fallback heading, source product/context, ranking mode (default, Pro Max custom weights with normalized total), select matching/compatibility rules. Step 3 Targeting: included/excluded collections and products, minimum/maximum same-currency price filter, eligible markets/locale if implemented, skip current product/cart, compatibility, pin/boost as plan permits. Step 4 Layout: grid/carousel, desktop/mobile columns, 2–plan cap items (Free max 4), gap, card radius, image ratio, image/title visibility, localized price, optional add-to-cart, variant handling, arrows, alignment, heading text, approved color inputs. Use constrained CSS variables; no arbitrary CSS/JS/HTML in MVP. Hide unavailable products is always enforced. Step 5 Preview: desktop/mobile/tablet, sample real eligible product selection or labeled fake fixture, preview mode emits no shopper telemetry, empty/error/loading views, plan limit warnings. Step 6 Publish: validate all constraints, save version, activate configuration if within cap, open theme editor, confirm merchant placement and allow pause. Publishing config does not imply block installed. Version rollback via saved previous safe config optional later; preserve settings on downgrade. Separate widget appearance from algorithm config and merchant theme overrides; explicit precedence defaults < widget < allowed block override. Keep server-enforced limits.
+Step 1 Basics: internal name, widget type, placement (home/product/collection/cart based on plan and theme), enabled state (draft by default), eligible widget key. Step 2 Algorithm: strategy, fallback strategy and honest fallback heading, source product/context, ranking mode (default, Pro Max custom weights with normalized total), select matching/compatibility rules. Step 3 Targeting: included/excluded collections and products, minimum/maximum same-currency price filter, eligible markets/locale if implemented, skip current product/cart, compatibility, pin/boost as plan permits. Step 4 Layout: grid/carousel, desktop/mobile columns, 2–plan cap items (Free max 4), gap, card radius, image ratio, image/title visibility, localized price, optional add-to-cart, variant handling, arrows, alignment, heading text, approved color inputs. Use constrained CSS variables and trusted component rendering. Design step includes visual element library, Pro+ advanced structured templates and dynamic product tags per WIDGET_TEMPLATE_BUILDER.md; no arbitrary CSS/JS/HTML/Liquid input. Hide unavailable products is always enforced. Step 5 Preview: desktop/mobile/tablet, sample real eligible product selection or labeled fake fixture, preview mode emits no shopper telemetry, empty/error/loading views, plan limit warnings. Step 6 Publish: validate all constraints, save version, activate configuration if within cap, open theme editor, confirm merchant placement and allow pause. Publishing config does not imply block installed. Version rollback via saved previous safe config optional later; preserve settings on downgrade. Separate widget appearance from algorithm config and merchant theme overrides; explicit precedence defaults < widget < allowed block override. Keep server-enforced limits.
 
 #### 6. Settings inventory (all sections)
 
@@ -1106,6 +1114,10 @@ Implement Help & Support > searchable Help Center, contextual Learn more links b
 #### 8.2 Find settings & features
 
 Implement app-specific search per [ADMIN_SEARCH_AND_DISCOVERY.md](ADMIN_SEARCH_AND_DISCOVERY.md): accessible app destination from Home/Settings/Help, grouped settings/pages/widgets/reports/help, synonyms and typo tolerance, direct field/tab deep links, server-filtered feature states and tenant widget search. Do not recreate Shopify global admin search or intercept its shortcuts. Add local settings filter, quick navigation and bounded favorites/recent destinations as specified. Search is read-only and free; no API provider. Every exposed setting must map to typed registry and merchant help, verified against actual UI.
+
+#### 8.3 Advanced recommendation widget design
+
+See [WIDGET_TEMPLATE_BUILDER.md](WIDGET_TEMPLATE_BUILDER.md) for the visual/advanced design workspace, dynamic product tags, element-level settings, responsive preview, draft/publish and safe downgrade fallback. Generated HTML preview is read-only; runtime layout is typed JSON and trusted extension code. All new fields map to search and help.
 
 #### 9. Admin acceptance checklist
 
@@ -1293,6 +1305,8 @@ Required compatibility checks apply to all plans. Advanced compatibility rules m
 
 Pro Max adds meaningful MVP capabilities (custom hybrid weights, compatibility rule authoring, aggregate reporting/export and higher limits) without depending on paid AI APIs. Semantic embeddings/pgvector, collaborative filtering, A/B testing, enhanced bundles, visual matching, natural-language search and eligible checkout upsells are future features; propose Pro Max access after implementation, cost review and owner approval. Keep flags off and do not list these as included in a live plan until ready.
 
+Additional proposed feature gates: visual_widget_builder all plans; advanced_widget_templates and advanced_widget_styles (including dynamic gallery and grouping) Pro/Pro Max; reusable_template_library proposed Pro Max Phase 2 only. See WIDGET_TEMPLATE_BUILDER.md. No arbitrary user HTML/JS/CSS/Liquid on any plan. Downgrade preserves advanced template drafts; serve a validated basic preset or pause. Owner approval pending for allocation.
+
 #### 3. Included limits and quota semantics
 
 | Resource | FREE | PRO | PRO_MAX |
@@ -1427,6 +1441,8 @@ Deployment checklist:
 
 #### 9.4 Shopify App Store readiness
 
+Verify WIDGET_TEMPLATE_BUILDER.md security requirements: no merchant-written runtime HTML/JS/CSS/Liquid, trusted versioned extension assets, structured config, context escaping, actual two-theme testing. Current Shopify security requirements also include declared network access (public storefront app deploy/submission enforcement Dec 1 2026), IP allowlisting (public apps requirement Nov 20 2026), and expiring offline tokens (new app requirements Dec 1 2026; public-app delisting Jan 1 2027 per current guidance). At T01–T03 verify official SDK token refresh/rotation, hosting fixed egress/IP allowlist and network declarations; recheck dates and enforcement at implementation and before release. See https://shopify.dev/docs/apps/build/security .
+
 Merchant documentation release gate: follow DOCUMENTATION_STANDARD.md; verify actual store-owner setup, every exposed setting, plan gates, troubleshooting and disable/undo steps. Publish only verified released help, ensure contextual links and search work, add real release notes and safe support workflow. No fabricated screenshots or instructions.
 
 Review ADMIN_UI_AND_SETTINGS.md for premium gates and optional app directory. Keep cross-promotion disabled pending explicit placement/policy review; never promote via storefront/checkout/admin extensions, Sidekick or other-app listing content. Verify standard attribution policy and required merchant access to collected data for every plan. External AI is not required at launch; follow AI_PROVIDER_AND_COSTS.md before any later activation.
@@ -1516,6 +1532,10 @@ Follow DOCUMENTATION_STANDARD.md. Every merchant-facing change updates the relev
 
 T12 includes ADMIN_SEARCH_AND_DISCOVERY.md: app-specific Find settings page and local Settings filter, typed settings/help registry, synonym/typo matching, safe field navigation, tenant widget-name search, quick actions, bounded favorites/recent destinations where supported. T13 adds report/billing search targets and verifies plan locks. T14 verifies accessibility, all links and platform review. Every merchant-facing task updates search mapping or records justified exclusion; no new external AI dependency. Phase 2 preset templates, bulk edits, rollback, campaigns and merchant AI assistant remain optional.
 
+#### Widget template builder acceptance
+
+T12 implements WIDGET_TEMPLATE_BUILDER.md: visual builder, Pro+ advanced structured template editor, token/component registry, responsive preview, validation, authenticated versioned persistence and app-owned extension renderer. No raw HTML/CSS/JS/Liquid. Test XSS, invalid schema, entitlement downgrade, variant/market price, explicit cart interaction, preview parity and accessibility; update merchant guide/search mappings. T13 verifies entitlement enforcement. T14 verifies Shopify storefront security/review; reusable template library deferred Phase 2.
+
 #### Task evidence template
 
 Task ID, status (pending/in progress/blocked/done), date, commit, changed files, decisions, migration impact, merchant guide paths/verification or justified N/A, commands run, test results, live/manual evidence, unresolved risks, next task. Mark done only when acceptance verified; no credentials/dev-store access -> document exactly what remains pending. Do not skip blocked prerequisites without explicit reviewed alternative.
@@ -1604,6 +1624,8 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 
 - Follow docs/ADMIN_SEARCH_AND_DISCOVERY.md. Every merchant-facing setting/page/feature/report gets a searchable typed registry entry or documented exclusion, exact navigation/field anchor, synonyms, entitlement state and help link. Search must be app-specific, read-only, tenant-safe and not imitate Shopify global admin search. Test direct field navigation and update merchant help in the same PR.
 
+- Read docs/WIDGET_TEMPLATE_BUILDER.md before widget/design work. Treat dynamic tags as typed component IDs, not interpolated HTML. Never accept or serve merchant HTML, JS, Liquid or raw CSS, never use innerHTML/eval for template rendering. Use fixed extension assets and validated structured data. Validate market price/variant, eligibility, tenant, plan and version; keep preview no-telemetry. Update token registry, merchant guide and search mappings in same PR.
+
 #### Definition of done
 
 Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.
@@ -1663,6 +1685,8 @@ New module requires a new guide or explicit section and mapping; do not rely on 
 
 Follow ADMIN_SEARCH_AND_DISCOVERY.md. Every new or renamed merchant setting/module/page/report must update its typed searchable registry entry (stable ID, exact label, synonyms, allowlisted route/section/field anchor, feature key, help ID) or justify why it is intentionally excluded. Test direct navigation, focus, entitlement and help mapping; CI validates registry coverage as code emerges. Update merchant/FIND_SETTINGS.md for new search journeys.
 
+Every widget element/tag, style or design mode change updates docs/merchant/WIDGET_TEMPLATE_BUILDER.md with exact tag meaning, plan, default/options, missing-data behavior, save/preview and reset; keep typed token/search registries aligned. No merchant code injection instructions.
+
 #### 4. Automated and manual checks
 
 - CI: Markdown links and known guide/anchor IDs resolve; no duplicate guide IDs; manifest publication state valid; published guides require verification evidence; check setting registry IDs covered by guide mappings as application schemas emerge.
@@ -1680,7 +1704,7 @@ E. Optional future feedback, multilingual help and guided tours after MVP if jus
 
 No change to core product algorithms, pricing, Shopify approval requirements or external provider defaults. Guides and improvements are design only; implementation tasks remain unchecked.
 
-Merchant guide index: [docs/merchant/README.md](docs/merchant/README.md). Individual guides remain canonical in that folder, planned until verified. Template: [docs/templates/MODULE_GUIDE_TEMPLATE.md](docs/templates/MODULE_GUIDE_TEMPLATE.md).
+Merchant guide index: [docs/merchant/README.md](docs/merchant/README.md). Individual guides remain canonical, planned until verified. Template: [docs/templates/MODULE_GUIDE_TEMPLATE.md](docs/templates/MODULE_GUIDE_TEMPLATE.md).
 
 ---
 
@@ -1716,6 +1740,8 @@ Illustrative query-to-destination map (actual paths/labels must be verified duri
 | uninstall, delete data | Privacy/uninstall instructions | /app/support/help/troubleshooting#5-pause-or-uninstall |
 
 Search for specific widget names within authenticated shop; selecting a widget opens its detail page. No global customer profiles or raw shopper activities in search. Product catalog search remains on Products & Catalog; optional tenant-scoped product results later if measured need. Query-specific widget settings link to actual selected widget only if context known; otherwise open widget selection and relevant settings section. Do not invent a widget ID.
+
+Add searchable registry entries for widget visual builder, advanced template, dynamic tags/placeholders (aliases title/price/image/images/HTML/template), element styling, card layout and reset. Navigate to widget selection or actual widget Design tab when known. Search for custom HTML should explain structured builder and read-only markup preview, never link to a raw code editor. Advanced template marked Pro when eligible; unreleased hidden.
 
 #### 2. Single navigation/settings registry
 
@@ -1765,3 +1791,124 @@ T12: static registry, direct field links, search page, local Settings filter, qu
 Official references checked 2026-11-27: https://shopify.dev/docs/apps/design/app-structure ; https://shopify.dev/docs/apps/build/app-home ; https://shopify.dev/docs/apps/build/accessibility ; https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/top-bar . Shopify owns the admin global search; our app-specific destination must not imitate it.
 
 Merchant guide: [docs/merchant/FIND_SETTINGS.md](docs/merchant/FIND_SETTINGS.md).
+
+---
+
+## Part L — Visual and advanced widget template builder
+
+### Recommendation widget visual and advanced template builder
+
+Status: proposed MVP specification for T12; no code or live theme tests. Owner requested custom HTML and dynamic product tags. Shopify's current storefront security guidance explicitly advises against accepting and serving user-written HTML/JavaScript. Implement the requested layout flexibility as structured data rendered by trusted extension components, not a runtime HTML editor. This document refines Step 7 and the admin design. Raw custom HTML, Liquid, JavaScript and arbitrary CSS are not accepted, stored, compiled or delivered by the app. Even a sanitized raw HTML editor is not the proposed solution. Generated HTML is read-only illustrative output, not merchant-authored input.
+
+#### 1. Modes and access
+
+| Capability | Free | Pro | Pro Max |
+|---|---|---|---|
+| Visual builder, ready-made layouts, responsive preview | Yes | Yes | Yes |
+| Basic image/title/price/cart elements and appearance | Yes | Yes | Yes |
+| Advanced template builder with reorderable dynamic elements | No | Yes | Yes |
+| Advanced element styles, grouping and responsive overrides | No | Yes | Yes |
+| Advanced gallery and multiple safe layout presets | No | Yes | Yes |
+| Reusable named template library across widgets | No | No | Proposed Phase 2 |
+| Arbitrary HTML, CSS, JS, Liquid editing | No | No | No |
+
+Pro/Pro Max access for advanced templates is a proposed plan allocation, subject to owner approval. No additional fees, no external AI API. Respect plan item/widget limits and feature readiness. Do not advertise template library until shipped. Mandatory availability, accessible UI, correct prices and consent protections are all-plan.
+
+#### 2. Design workflow and UI
+
+In Widgets > Create/Edit > Design, provide two tabs: Visual Builder and Advanced Template (locked Pro label if Free). Use supported Shopify admin components, not an imitation theme editor. Desktop layout: left Element Library, center responsive Preview, right selected element's Settings; stack on smaller screens. Top controls: layout preset, desktop/tablet/mobile preview (approximate widths), sample eligible product, theme/inherit styles, reset, undo/redo for unsaved local edits. Footer uses supported save bar, draft save, activate/publish configuration and open theme editor. Existing six-step wizard remains; this is step 4 Design, step 5 Preview/validation and step 6 Publish.
+
+1. Select grid/carousel and a preset (classic card, minimal, image-first, compact horizontal; gallery/list layout only where implemented).
+2. Set section header, fallback heading, optional subheading as plain text, alignment, section width, grid columns desktop/tablet/mobile, gap, card padding, radius, border, background, image ratio/fit, typography presets, carousel navigation and visible items. No raw CSS or remote font URL. Use bounded values and approved colors. Responsive defaults: grid 4/3/2 columns, gap 12px, radius 8px; actual available item count and theme widths clamp columns.
+3. Add a dynamic element by selecting tag from library; drag to reorder or use accessible move up/down buttons; choose allowed element styles. Remove optional elements, duplicate permitted text/group elements only within bounds. Keep a product title/link or equivalent accessible product identity, enforce accessible actionable controls.
+4. For Pro+ advanced template, allow nested groups using fixed row/column/container types, per-element visibility on desktop/tablet/mobile (never hide required accessible product identity/action), text alignment, spacing, fixed style tokens. Template token-order editor may accept a list of known placeholders only (e.g. {image} {title} {price} {add_to_cart}), optionally with safe structured group UI. It is not HTML, Liquid, JS, expressions or conditional code. Reject any unknown token, angle-bracket markup, arbitrary attributes or script.
+5. Read-only HTML/structure preview shows sample generated markup escaped as text for developers, not a code input, not a downloadable runtime code injection mechanism. No copy/paste into theme necessary. Preview rendered by same trusted component definitions as storefront (or shared pure schema plus parity tests); mock products clearly labeled. No test impression/click or cart mutation in admin preview. Test add-to-cart separately on eligible development storefront.
+6. Save valid template draft/version; validate before activation. Publish only configuration, not executable markup. Merchant adds app block in supported theme editor and saves theme, then checks live widget. Display placement verification or unknown status honestly. Pause or reset to default if needed.
+
+Basic visual mode supports selecting basic elements, toggling/reordering and style presets; Pro+ unlocks advanced nesting/gallery/element-level settings. Switching modes preserves draft when possible, warns before dropping incompatible structure, never silently loses saved config. Downgrade: preserve advanced draft but serve validated basic visual fallback when compatible and eligible, otherwise pause and explain. Do not delete saved merchant layout. Do not bypass plan/usage via existing widget.
+
+#### 3. Dynamic element/tag registry
+
+Tokens are labels for typed component IDs, never string interpolation into HTML. Only the following approved mappings; exact data fields validated from Shopify's current supported storefront APIs/Liquid. No arbitrary metafield paths, evaluation, expressions, loops, filters, raw HTML or remote URL from merchant template.
+
+| Tag | Component ID | Value and behavior | Missing data |
+|---|---|---|---|
+| {title} | TITLE | escaped product title, link optional default true | hide invalid product |
+| {image} | IMAGE | trusted featured product image, alt, dimensions, lazy load | safe placeholder |
+| {images} | GALLERY | bounded product gallery, accessible navigation; Pro+ | single image or placeholder |
+| {price} | PRICE | actual current market/selected variant price, localized currency | hide card if purchase price cannot be verified; product link only if safe |
+| {compare_at_price} | COMPARE_AT_PRICE | actual applicable original price, same currency, greater than price | hide |
+| {discount_percentage} | DISCOUNT | calculated from actual eligible compare-at and current price; no invented discount | hide |
+| {description} | DESCRIPTION | sanitized plain text excerpt, bounded length | hide |
+| {product_url} | PRODUCT_LINK | app-owned link to verified product path, label configurable plain text | omit link or invalid card |
+| {vendor} | VENDOR | escaped vendor/brand | hide |
+| {product_type} | PRODUCT_TYPE | escaped type | hide |
+| {variant_selector} | VARIANT_SELECTOR | supported available variant options, selected variant state | hide for single variant; link to product if uncertain |
+| {add_to_cart} | ADD_TO_CART | app-owned explicit cart button using valid selected variant and supported Shopify API | disabled or view-product fallback |
+| {view_product} | VIEW_PRODUCT | safe product detail link, configurable label | hide invalid card |
+| {availability} | AVAILABILITY | current verified purchasability; no stale inventory count claim | suppress invalid item |
+| {sale_badge} | SALE_BADGE | factual sale indicator if verified compare-at > price | hide |
+
+Alias {images} is gallery not raw URLs/HTML. {product_url} renders a trusted link component, not an arbitrary URL substitution into attributes. {price}/{compare_at_price}/{discount_percentage}/{sale_badge} respond to selected variant and presentment currency; never use stale Admin API price as customer offer. Decimal arithmetic, clamp discount 0–100 and round display consistently; hide when currencies differ, compare-at <= price or unknown. No fake reviews, scarcity timers, badges or discounts. Description always plain text, not HTML. App-owned variant/cart components own behavior, not merchant code; no hidden forms or automatic additions. Product links remain same verified storefront and locale-aware. Image URLs must be validated trusted Shopify-supported product media from actual context; no user-defined remote assets/tracking pixels.
+
+#### 4. Configuration contract
+
+Versioned JSON data persisted under authenticated tenant widget. Example (fictional):
+
+```json
+{
+  "schemaVersion": 1,
+  "mode": "ADVANCED",
+  "preset": "CLASSIC",
+  "layout": {
+    "type": "GRID",
+    "columns": {"desktop": 4, "tablet": 3, "mobile": 2},
+    "gap": 12,
+    "cardRadius": 8,
+    "imageRatio": "SQUARE"
+  },
+  "elements": [
+    {"id": "e1", "type": "IMAGE", "style": {"fit": "COVER"}},
+    {"id": "e2", "type": "TITLE", "style": {"size": "MEDIUM", "weight": "SEMIBOLD"}},
+    {"id": "e3", "type": "PRICE", "style": {"colorToken": "TEXT"}},
+    {"id": "e4", "type": "ADD_TO_CART", "label": "Add to cart", "style": {"variant": "SOLID"}}
+  ]
+}
+```
+
+No HTML/JS/CSS/Liquid fields, arbitrary style property names, arbitrary data bindings, DOM event attributes or expression strings. Define discriminated unions for element/style types, allowlist keys, reject unknown fields, cap text lengths (heading 120, labels 80, excerpt 200 proposed), depth <=3, <=24 elements per card including groups, <=32 KiB template config. Stable IDs unique within template, validate tree acyclic/no duplicate IDs; singleton controls for price, variant/cart and gallery where required. Validate numeric bounds (gap 0–32, radius 0–24, padding 0–32, desktop columns 1–6, tablet 1–4, mobile 1–2; clamp by item count), color hex or approved tokens, approved typography sizes/weights, contrast and focus. Use typed CSS variables or enum classes with trusted renderer, not raw CSS strings. No external fonts/imports, URLs in style, selectors, fixed overlay, checkout/login targeting. Merchant-entered text treated as text even if it contains markup.
+
+Recommended data model: recommendation_widgets stores template schema version, current published version/config ref; widget_template_versions (shop_id, widget_id, version, mode, configuration JSONB, created_at, created_by permitted admin identity if available, status DRAFT/PUBLISHED/ARCHIVED; UNIQUE(shop_id,widget_id,version), composite FK). Draft/save with optimistic expected version; publish transaction validates tenant, entitlement, constraints and schema, increments version and invalidates tenant cache. Preserve previous valid config for safe default fallback and rollback only where explicitly implemented; do not advertise full history/rollback until available. Store no shopper identifiers or code in template. If settings synchronized to Shopify, app-owned app-data/$app metafields only, validate on read/write, no arbitrary user-writable shared namespaces. Use request-scoped authenticated admin for merchant writes; never allow support tools or unauthenticated callers to modify storefront rendering. Validate again on serve and render; unknown schema or invalid config -> trusted basic preset or empty, log sanitized reason.
+
+#### 5. Trusted rendering architecture
+
+Proposed modules app/modules/widgets/template.schema.ts, template-registry.ts, template-validation.ts, template.service.server.ts, template.repository.server.ts, app/components/admin/widget-builder/*; shared pure schema and renderer contract for theme extension if supported by bundler. Extension assets are app-written/versioned; data is fetched over verified app proxy or other approved mechanism. Server returns eligible product data plus validated typed layout and elements only. Fixed renderer switch by component type creates known DOM nodes with createElement/textContent, safe property assignment and approved CSS classes/variables; no innerHTML/dangerouslySetInnerHTML, eval, dynamic script/style injection, template compiler, remote code, arbitrary attributes or URL expression replacement. Theme extension Liquid escapes text/JSON/URL per context. Preview uses same registry and data contract, no execution of user code. Build static assets with extension deployment, no direct theme edits.
+
+Separate outer section layout (heading, grid/carousel, controls) from repeatable product card template. Render card for each eligible candidate using current storefront context; no duplicated IDs, scoped wrapper styles, keyboard accessible, reduced motion, lazy images, bounded performance. Use app-owned handlers for add-to-cart, view product, gallery and variant changes; consent-gated measurement only for real shopper interactions, preview no events. Never allow template configuration to alter eligibility, ranking, billing, identity or consent. Include widget config version in cache and attribution context. Use theme editor for actual placement and supported app block settings; app design settings provide defaults and per-widget overrides without modifying merchant theme files.
+
+Read-only example generated structure (illustrative escaped developer view, not accepted as template input):
+
+```html
+<article class="ar-product-card">
+  <!-- IMAGE component -->
+  <h3><!-- escaped TITLE --></h3>
+  <p><!-- localized PRICE --></p>
+  <button type="button"><!-- app-owned ADD_TO_CART --></button>
+</article>
+```
+
+Storefront component markup ships with the extension; the merchant selects/reorders components. Any future custom CSS request needs separate Shopify guidance/security review and explicit approved validation design; raw HTML/JS remains excluded. Do not promise Shopify approval solely because this architecture is documented.
+
+#### 6. Test and documentation acceptance
+
+T12 tests: all token mappings and missing values, invalid/unrecognized token, markup/script/event-handler/URL payload rejected or rendered as text, no dynamic code paths, config size/depth and version, tenant ownership, Pro/Free direct endpoint bypass, downgrade safe fallback, duplicate ID, variant price/currency/discount accuracy, availability, explicit cart click, image/gallery alt and keyboard, mobile/tablet/desktop, theme editor/actual storefront parity on two themes/stores, preview no telemetry, cache invalidation, safe reset, no external requests outside approved hosts. T14 Shopify security and App Store review, actual storefront Lighthouse check. No custom code served.
+
+Every new dynamic tag/style must update typed registry/schema, visual editor, search/settings registry and merchant guide in same change. Merchant help: docs/merchant/WIDGET_TEMPLATE_BUILDER.md. Actual screenshots and labels verified before publication. No module complete until docs/tests match.
+
+Official references checked 2026-11-27:
+- https://shopify.dev/docs/apps/build/security/storefront/dont-serve-user-written-code
+- https://shopify.dev/docs/apps/build/security
+- https://shopify.dev/docs/apps/build/online-store/theme-app-extensions/configuration
+- https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements
+
+Merchant guide: [docs/merchant/WIDGET_TEMPLATE_BUILDER.md](docs/merchant/WIDGET_TEMPLATE_BUILDER.md).

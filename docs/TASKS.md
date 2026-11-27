@@ -60,6 +60,10 @@ Follow DOCUMENTATION_STANDARD.md. Every merchant-facing change updates the relev
 
 T12 includes ADMIN_SEARCH_AND_DISCOVERY.md: app-specific Find settings page and local Settings filter, typed settings/help registry, synonym/typo matching, safe field navigation, tenant widget-name search, quick actions, bounded favorites/recent destinations where supported. T13 adds report/billing search targets and verifies plan locks. T14 verifies accessibility, all links and platform review. Every merchant-facing task updates search mapping or records justified exclusion; no new external AI dependency. Phase 2 preset templates, bulk edits, rollback, campaigns and merchant AI assistant remain optional.
 
+## Widget template builder acceptance
+
+T12 implements WIDGET_TEMPLATE_BUILDER.md: visual builder, Pro+ advanced structured template editor, token/component registry, responsive preview, validation, authenticated versioned persistence and app-owned extension renderer. No raw HTML/CSS/JS/Liquid. Test XSS, invalid schema, entitlement downgrade, variant/market price, explicit cart interaction, preview parity and accessibility; update merchant guide/search mappings. T13 verifies entitlement enforcement. T14 verifies Shopify storefront security/review; reusable template library deferred Phase 2.
+
 ## Task evidence template
 
 Task ID, status (pending/in progress/blocked/done), date, commit, changed files, decisions, migration impact, merchant guide paths/verification or justified N/A, commands run, test results, live/manual evidence, unresolved risks, next task. Mark done only when acceptance verified; no credentials/dev-store access -> document exactly what remains pending. Do not skip blocked prerequisites without explicit reviewed alternative.

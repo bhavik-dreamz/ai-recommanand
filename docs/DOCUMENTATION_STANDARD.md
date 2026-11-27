@@ -49,6 +49,8 @@ New module requires a new guide or explicit section and mapping; do not rely on 
 
 Follow ADMIN_SEARCH_AND_DISCOVERY.md. Every new or renamed merchant setting/module/page/report must update its typed searchable registry entry (stable ID, exact label, synonyms, allowlisted route/section/field anchor, feature key, help ID) or justify why it is intentionally excluded. Test direct navigation, focus, entitlement and help mapping; CI validates registry coverage as code emerges. Update merchant/FIND_SETTINGS.md for new search journeys.
 
+Every widget element/tag, style or design mode change updates docs/merchant/WIDGET_TEMPLATE_BUILDER.md with exact tag meaning, plan, default/options, missing-data behavior, save/preview and reset; keep typed token/search registries aligned. No merchant code injection instructions.
+
 ## 4. Automated and manual checks
 
 - CI: Markdown links and known guide/anchor IDs resolve; no duplicate guide IDs; manifest publication state valid; published guides require verification evidence; check setting registry IDs covered by guide mappings as application schemas emerge.

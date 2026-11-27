@@ -74,6 +74,8 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 
 - Follow docs/ADMIN_SEARCH_AND_DISCOVERY.md. Every merchant-facing setting/page/feature/report gets a searchable typed registry entry or documented exclusion, exact navigation/field anchor, synonyms, entitlement state and help link. Search must be app-specific, read-only, tenant-safe and not imitate Shopify global admin search. Test direct field navigation and update merchant help in the same PR.
 
+- Read docs/WIDGET_TEMPLATE_BUILDER.md before widget/design work. Treat dynamic tags as typed component IDs, not interpolated HTML. Never accept or serve merchant HTML, JS, Liquid or raw CSS, never use innerHTML/eval for template rendering. Use fixed extension assets and validated structured data. Validate market price/variant, eligibility, tenant, plan and version; keep preview no-telemetry. Update token registry, merchant guide and search mappings in same PR.
+
 ## Definition of done
 
 Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.

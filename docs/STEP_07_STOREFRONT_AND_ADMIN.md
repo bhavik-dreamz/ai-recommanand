@@ -43,7 +43,7 @@ Search page recommendations and cart drawers are later compatibility work. Use T
 
 ## 7.3 Configuration and rules
 
-Proposed schema extensions to recommendation_widgets: public_key unique per shop, version int, name, strategy, placements, heading/fallbackHeading, layout GRID/CAROUSEL, maxItems 2–12 (default 4), columns desktop/mobile, showPrice, showAddToCart, showImage, hideUnavailable (required true for MVP), enabled, style JSON (validated enums/ranges only), fallbackStrategy, timestamps. Avoid arbitrary merchant HTML/CSS/JS. Theme block settings choose widget key and safe presentation overrides; backend configuration owns strategy/rules. Block uses unique section/block IDs, CSS scoped to app wrapper, no global styles.
+Proposed schema extensions to recommendation_widgets: public_key unique per shop, version int, name, strategy, placements, heading/fallbackHeading, layout GRID/CAROUSEL, maxItems 2–12 (default 4), columns desktop/mobile, showPrice, showAddToCart, showImage, hideUnavailable (required true for MVP), enabled, style JSON (validated enums/ranges only), fallbackStrategy, timestamps. Use WIDGET_TEMPLATE_BUILDER.md for visual and advanced structured templates, dynamic tag registry, responsive preview and trusted component rendering. Never accept or deliver merchant-written HTML/CSS/JS/Liquid. Theme block settings choose widget key and safe presentation overrides; backend configuration owns strategy/rules. Block uses unique section/block IDs, CSS scoped to app wrapper, no global styles.
 
 Rules: type EXCLUDE/PIN/BOOST/CATEGORY_ALLOW/COLLECTION_ALLOW/PRICE_RANGE/COMPATIBILITY; scope shop or widget; validate product GIDs against tenant; priority, enabled, version. Condition/action schema discriminated union, reject unknown fields. Exclusions and safety/availability win; allowed filters intersect; pins by priority and stable ID; cap boosts; preview conflicting rules. Optimistic concurrency (expected version) on edits; invalidate cache; audit sanitized change metadata. Default widgets generated idempotently; do not create duplicates on reinstall.
 
@@ -93,6 +93,8 @@ Public response omits internal scores, IDs and tokens except opaque event refere
 7. When allowed, publish namespaced impression and click events via documented customer event API, or verified proxy transport. Impression only once per item/request after proposed >=50% visible for >=1s (IntersectionObserver, fallback only if meaningful), not merely returned by server; click only on intentional action. Dedup with event ID. Don't transmit events without required permissions. Use signed item reference and bounded expiry, no raw customer identifiers. Order attribution Step 8.
 
 ## 7.6 Tests
+
+Include all WIDGET_TEMPLATE_BUILDER.md template, tag, injection, plan-gate, preview parity and theme tests.
 
 Two dev stores with different themes, mobile/desktop, supported app block and editor preview, uninstall/removal, inactive/expired plan, no consent, no products, market differences, translated currency, multiple variants, sold-out, cart failures, timeout/offline, keyboard/screen reader, XSS payloads in titles/rules, invalid proxy signature, cross-tenant widget key, anonymous cache isolation. Measure storefront performance before/after; no forced layout or blocking script. Record theme support matrix and screenshots from actual tests, not mocks.
 

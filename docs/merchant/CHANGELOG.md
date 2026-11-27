@@ -12,6 +12,8 @@ No released features yet. All existing guides are planned drafts. Do not present
 
 - App-specific Find settings search, direct field navigation, quick links and bounded favorites/recent destinations (planned).
 
+- Visual widget design and Pro+ structured dynamic tag template builder (planned; no custom executable code).
+
 ## Release note format (append after verified release)
 
 Version / date / affected plans / what's new / what changed in settings / migration or merchant action required / known limitations / links to updated guides. Mark preview or phased rollout explicitly. Do not claim availability before deployment and feature eligibility are verified.

@@ -18,6 +18,8 @@ Public multi-tenant Shopify app for product discovery, personalized recommendati
 
 - [Find settings & features](docs/merchant/FIND_SETTINGS.md) — planned merchant guide for direct setting navigation.
 
+- [Merchant widget design guide](docs/merchant/WIDGET_TEMPLATE_BUILDER.md) — planned dynamic element and layout settings.
+
 ## Modular sources
 
 - [Original Steps 1–4](shopify-ai-recommendation-app.md) (historical baseline)
@@ -27,6 +29,7 @@ Public multi-tenant Shopify app for product discovery, personalized recommendati
 - [Step 7: Storefront and admin](docs/STEP_07_STOREFRONT_AND_ADMIN.md)
 - [Step 8: Analytics and billing](docs/STEP_08_ANALYTICS_AND_BILLING.md)
 - [Merchant admin UI, settings and reports](docs/ADMIN_UI_AND_SETTINGS.md)
+- [Widget visual and advanced template builder](docs/WIDGET_TEMPLATE_BUILDER.md)
 - [App-wide settings search and feature discovery](docs/ADMIN_SEARCH_AND_DISCOVERY.md)
 - [AI provider strategy and costs](docs/AI_PROVIDER_AND_COSTS.md) — no API key needed for MVP; managed API later
 - [Subscription plans: Free, Pro and Pro Max](docs/SUBSCRIPTION_PLANS.md) — proposed pricing, feature matrix, usage limits and billing contract

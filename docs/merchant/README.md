@@ -14,6 +14,8 @@
 
 - [Find settings, features and help](FIND_SETTINGS.md) — direct navigation and common search terms (planned; T12–T14).
 
+- [Widget visual and advanced template builder](WIDGET_TEMPLATE_BUILDER.md) — dynamic tags, design controls, preview and publishing (planned; T12).
+
 ## Quick start (once released)
 
 1. Install the app from its approved listing and open it inside Shopify admin.

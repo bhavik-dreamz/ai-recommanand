@@ -42,6 +42,8 @@ Deployment checklist:
 
 ## 9.4 Shopify App Store readiness
 
+Verify WIDGET_TEMPLATE_BUILDER.md security requirements: no merchant-written runtime HTML/JS/CSS/Liquid, trusted versioned extension assets, structured config, context escaping, actual two-theme testing. Current Shopify security requirements also include declared network access (public storefront app deploy/submission enforcement Dec 1 2026), IP allowlisting (public apps requirement Nov 20 2026), and expiring offline tokens (new app requirements Dec 1 2026; public-app delisting Jan 1 2027 per current guidance). At T01–T03 verify official SDK token refresh/rotation, hosting fixed egress/IP allowlist and network declarations; recheck dates and enforcement at implementation and before release. See https://shopify.dev/docs/apps/build/security .
+
 Merchant documentation release gate: follow DOCUMENTATION_STANDARD.md; verify actual store-owner setup, every exposed setting, plan gates, troubleshooting and disable/undo steps. Publish only verified released help, ensure contextual links and search work, add real release notes and safe support workflow. No fabricated screenshots or instructions.
 
 Review ADMIN_UI_AND_SETTINGS.md for premium gates and optional app directory. Keep cross-promotion disabled pending explicit placement/policy review; never promote via storefront/checkout/admin extensions, Sidekick or other-app listing content. Verify standard attribution policy and required merchant access to collected data for every plan. External AI is not required at launch; follow AI_PROVIDER_AND_COSTS.md before any later activation.
