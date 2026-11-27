@@ -1,50 +1,57 @@
-# Development task tracker
+# Development task tracker — complete MVP roadmap
 
-All implementation tasks are unchecked. Planning through Step 5 is documented. Complete tasks in sequence, one task per agent session unless user requests otherwise. Do not mark complete without evidence.
+All implementation tasks are unchecked. Steps 1–9 are now documented; there is no application code. Complete one task at a time, record evidence, and stop before next task unless explicitly authorized. T01–T14 are the MVP path; later phases are optional.
 
-| ID | Task | Depends on | Acceptance |
+| ID | Task | Dependencies | Acceptance |
 |---|---|---|---|
-| T01 | Scaffold Shopify React Router app with TypeScript; record versions, lockfile, .env.example and gitignore; preserve docs | — | Generated app builds; local dev setup documented; no secrets; dev-store install either verified or explicitly pending |
-| T02 | PostgreSQL + Prisma; adapt official session storage; shops and settings | T01 | Migrations apply to disposable DB; authenticated tenant resolution and isolation test pass |
-| T03 | Durable job/inbox foundation; authenticated lifecycle/privacy webhook skeleton and worker | T02 | Duplicate-safe job processing, retries and uninstall/disable gates tested; compliance handlers tracked through T08 |
-| T04 | Product/variant/collection sync and incremental updates | T02–T03 | Dev catalog imported, update/delete reconciled, tenant tests pass |
-| T05 | Generate and provision Web Pixel extension | T04 | Scope/privacy settings verified, idempotent activation, dev-store connected status |
-| T06 | Event schemas, pixel mappers and consent gate | T05 | Allowlisted minimal event payloads; no collection without required consent; unit tests |
-| T07 | Secure bounded ingestion, guest identity, sessions, event storage and dedup | T06 | Transport spike verified, tenant/race/replay tests pass; no untrusted customer linking |
-| T08 | Tracking settings, retention, privacy deletion and operational monitoring | T07 | Disable/uninstall/revocation and deletion flows verified; no raw personal data in logs |
-| T09 | End-to-end tracking acceptance | T08 | Two dev stores and consent/withdrawal/network tests pass; record evidence |
-| T10 | Order synchronization and reconciliation | T04, T09 | Verified server-side orders and line items; protected scopes checked |
-| T11 | Recommendation algorithms and ranking | T10 | **Design required (next planning step)**; no coding until approved |
-| T12 | Theme widgets and merchant configuration | T11 | **Design required** |
-| T13 | Analytics and billing | T12 | **Design required** |
-| T14 | App Store readiness, QA and deployment | T13 | **Design required** |
+| T01 | Scaffold official Shopify React Router TypeScript app; lockfile, env example, scripts, gitignore | None | Build and local setup checks pass, docs preserved, dev-store install verified or explicitly pending |
+| T02 | PostgreSQL, Prisma, official Shopify session storage, shops/settings, tenant boundaries | T01 | Migrations on disposable DB; auth and two-tenant isolation tests |
+| T03 | Durable worker/job inbox, webhook auth, install/uninstall lifecycle, compliance skeleton | T02 | Duplicate-safe retry/leases, verified webhooks, disable/uninstall gates |
+| T04 | Catalog, product variants, collections, publication/availability sync | T03 | Initial + delta + reconciliation, partial sync safe, tests |
+| T05 | Pixel extension and idempotent provisioning | T04 | Supported scopes/privacy settings, dev-store connected state |
+| T06 | Event adapters, validation and consent gate | T05 | Minimal allowlisted fields, no pre-consent tracking, tests |
+| T07 | Ingestion transport, visitor/session IDs, event persistence/dedupe | T06 | Live sandbox transport spike and race/tenant/abuse tests; no unsafe customer linkage |
+| T08 | Tracking controls, privacy request/redaction, retention, operational metrics | T07 | Withdrawal/disable/uninstall/deletion/revocation tested |
+| T09 | Tracking live acceptance | T08 | Two dev stores, network/consent and privacy scenarios pass; evidence |
+| T10 | Order sync and financial reconciliation (permission-gated) | T04,T09 | Approved scope verified or catalog-only fallback explicitly documented; eligible lines, refunds/cancel tested |
+| T11 | Candidate generation, ranking, relationship jobs and fallback | T10 | All Step 6 MVP algorithms unit/integration tested; deterministic, tenant safe, cold-start; no consent -> contextual |
+| T12 | Embedded merchant UI, rules, Theme App Extension, recommendation proxy | T11 | Two themes/stores, market/variant and cart tests, no unsafe identity/price; tracking link spike or contextual fallback |
+| T13 | Analytics, reconciled attribution, Shopify plan entitlements | T12 | Metrics definitions/accuracy, billing test flow; revenue unavailable when linkage not verified |
+| T14 | CI, staging/production readiness, App Store submission preparation | T13 | Release checklist and tests pass, approval/hosting/pricing/launch decisions recorded; user authorizes production actions |
 
-## Step 5 implementation checklist
+## Progress checklist
 
-- [ ] T01 prerequisites and dev environment
-- [ ] T02 tenant/session database
-- [ ] T03 durable jobs and authenticated lifecycle routes
-- [ ] T04 catalog data available
-- [ ] T05 pixel scaffold, scope and activation
-- [ ] T06 consent and event normalization
-- [ ] T07 transport, storage, dedupe and guest sessions
-- [ ] T08 privacy controls and retention
-- [ ] T09 live dev-store acceptance
+- [ ] T01
+- [ ] T02
+- [ ] T03
+- [ ] T04
+- [ ] T05
+- [ ] T06
+- [ ] T07
+- [ ] T08
+- [ ] T09
+- [ ] T10
+- [ ] T11
+- [ ] T12
+- [ ] T13
+- [ ] T14
 
-Detailed acceptance and contracts: [Step 5 tracking](STEP_05_CUSTOMER_TRACKING.md).
+## Optional after MVP
 
-## Open decisions
+- [ ] P2-01 — Product embeddings + pgvector; provider/model/privacy ADR and offline evaluation
+- [ ] P2-02 — Collaborative filtering and stronger preference profiles; consent, density and deletion tests
+- [ ] P2-03 — Advanced bundles, A/B testing and attribution improvements
+- [ ] P3-01 — Visual/semantic search and predictive models (new design/review)
+- [ ] P3-02 — Eligible checkout/thank-you extensions and approved discounts (new design/review)
 
-- Final commercial name, hosting and infrastructure budget.
-- Selected stable Shopify API version, exact scopes, protected customer data approvals and security review.
-- PostgreSQL-backed job queue selection and migration/retention policy.
-- Pixel transport feasibility and capability rotation; no production collection until validated.
-- Customer account identity linking (deferred); recommendation weights, attribution windows and advanced algorithms (future design).
+## Work breakdown and required documents
+
+T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. T05–T09: STEP_05_CUSTOMER_TRACKING.md. T10–T11: STEP_06_RECOMMENDATION_ENGINE.md. T12: STEP_07_STOREFRONT_AND_ADMIN.md. T13: STEP_08_ANALYTICS_AND_BILLING.md. T14: STEP_09_RELEASE_AND_OPERATIONS.md. PROJECT_SPEC.md is a consolidated snapshot for reading offline; modular documents are authoritative for editing. Regenerate master snapshot after meaningful doc updates; do not manually maintain two conflicting specs.
 
 ## Task evidence template
 
-For each completed task record date, commit, changed files, commands, test results, dev-store/manual checks, decisions and remaining blockers. Use actual check results; partial tasks remain unchecked. Do not treat documentation as executable code.
+Task ID, status (pending/in progress/blocked/done), date, commit, changed files, decisions, migration impact, commands run, test results, live/manual evidence, unresolved risks, next task. Mark done only when acceptance verified; no credentials/dev-store access -> document exactly what remains pending. Do not skip blocked prerequisites without explicit reviewed alternative.
 
-## First agent instruction
+## First prompt
 
-Read AGENTS.md, ARCHITECTURE.md and this tracker. Implement T01 only. Preserve all docs and use the official Shopify template. If authentication or dev-store prerequisites are unavailable, document exactly what the developer must configure. Stop before T02.
+Read AGENTS.md, PROJECT_SPEC.md and docs/TASKS.md. Implement T01 only. Use current official Shopify template and preserve docs. Verify actual available checks and identify missing user setup. Stop before T02. Do not mark untested work complete.

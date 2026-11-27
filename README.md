@@ -1,28 +1,30 @@
 # Shopify AI Product Recommendation App
 
-A multi-merchant public Shopify app for personalized product discovery, similar and complementary products, frequently bought together, and smart upsell/cross-sell.
+Public multi-tenant Shopify app for product discovery, personalized recommendations, related/similar products, frequently bought together, complementary products, and smart upsell/cross-sell.
 
-**Status:** Documentation only. Planning through Step 5; application implementation and live tests have not started.
+**Status: complete MVP planning specification (Steps 1–9). Application code not started; 0/14 implementation milestones complete.**
 
 ## Start here
 
-1. [Project scope and database design (Steps 1–4)](shopify-ai-recommendation-app.md) — original planning baseline.
-2. [Project architecture](docs/ARCHITECTURE.md) — target folder structure, boundaries, security and build order.
-3. [Step 5: Customer activity tracking](docs/STEP_05_CUSTOMER_TRACKING.md) — detailed implementation contract.
-4. [Development tasks](docs/TASKS.md) — ordered implementation milestones and completion checklist.
-5. [Agent instructions](AGENTS.md) — shared rules for coding assistants.
-6. [Claude Code instructions](CLAUDE.md) — entry point for Claude Code.
+- [PROJECT_SPEC.md](PROJECT_SPEC.md) — complete consolidated development specification, including all planning steps, architecture and agent workflow.
+- [AGENTS.md](AGENTS.md) — shared coding-agent instructions.
+- [CLAUDE.md](CLAUDE.md) — Claude Code entry point.
+- [docs/TASKS.md](docs/TASKS.md) — sequential build roadmap and acceptance criteria.
 
-The original scope is a historical baseline: its Step 5 pending note is superseded by the new Step 5 design document. The architecture and task documents refine implementation details without claiming the app is built.
+## Modular sources
 
-## Proposed stack
+- [Original Steps 1–4](shopify-ai-recommendation-app.md) (historical baseline)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Step 5: Customer tracking](docs/STEP_05_CUSTOMER_TRACKING.md)
+- [Step 6: Recommendation engine](docs/STEP_06_RECOMMENDATION_ENGINE.md)
+- [Step 7: Storefront and admin](docs/STEP_07_STOREFRONT_AND_ADMIN.md)
+- [Step 8: Analytics and billing](docs/STEP_08_ANALYTICS_AND_BILLING.md)
+- [Step 9: Release and operations](docs/STEP_09_RELEASE_AND_OPERATIONS.md)
 
-Shopify CLI + React Router template, TypeScript, Node.js, PostgreSQL, Prisma, Shopify Admin GraphQL, Web Pixels and Theme App Extensions. Redis and pgvector are deferred until required. Use the supported template and APIs at implementation time.
+Modular documents are the editable source of truth; PROJECT_SPEC.md is a combined snapshot. Later step-specific decisions supersede earlier baseline proposals. Preserve the original Steps 1–4 file. Update affected modular document and regenerate consolidated snapshot when specifications change.
 
-## Develop with an agent
+## Build with Claude Code or Codex
 
-Clone this repository and open its root in your coding assistant. Ask it to read AGENTS.md and docs/TASKS.md, then implement **T01 only**. Verify the result before moving to T02. Do not ask it to build the entire app in one prompt.
+Clone repo, open root, start coding agent, and prompt: "Read AGENTS.md, PROJECT_SPEC.md and docs/TASKS.md. Implement T01 only, verify the scaffold and stop before T02." Do not build every feature in one turn. Use a Shopify developer account, development store, supported CLI/Node and local PostgreSQL. User must complete credentials/login and later commercial decisions. Never commit secrets or real customer data.
 
-A Shopify developer account, development store, supported Node version, package manager, local PostgreSQL instance and Shopify app credentials will be required. Never commit credentials. Exact scaffold commands and dependency versions must be verified at setup.
-
-This repository is currently public. Do not place merchant data, secrets, private fixtures, or confidential business material here.
+Proposed stack: official Shopify React Router template, TypeScript, PostgreSQL/Prisma, Shopify GraphQL Admin API, Web Pixels and Theme App Extensions; PostgreSQL-backed durable jobs. Redis/pgvector/external AI deferred until justified. Shopify App Pricing preferred for new public apps where supported. Current repository is public; consider making it private before commercial implementation.

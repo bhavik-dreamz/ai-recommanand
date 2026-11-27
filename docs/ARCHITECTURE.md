@@ -1,6 +1,6 @@
 # Implementation architecture
 
-Status: proposed target, not an existing source tree. This refines Steps 1–4; build in the order in TASKS.md.
+Status: proposed target, not an existing source tree. This refines Steps 1–4; build in the order in TASKS.md. Steps 5–9 provide detailed contracts and later implementation decisions (including Shopify App Pricing, market-aware rendering, order reconciliation and attribution). They take precedence over early illustrative route and schema proposals.
 
 ## 1. Runtime and boundaries
 
@@ -44,9 +44,14 @@ Adapt generated files rather than replacing the Shopify scaffold. Names below ar
   CLAUDE.md
   README.md
   shopify-ai-recommendation-app.md
+  PROJECT_SPEC.md
   docs/
     ARCHITECTURE.md
     STEP_05_CUSTOMER_TRACKING.md
+    STEP_06_RECOMMENDATION_ENGINE.md
+    STEP_07_STOREFRONT_AND_ADMIN.md
+    STEP_08_ANALYTICS_AND_BILLING.md
+    STEP_09_RELEASE_AND_OPERATIONS.md
     TASKS.md
     decisions/
   app/

@@ -6,11 +6,10 @@ Build a public, multi-tenant Shopify product recommendation app in small, verifi
 
 ## Required reading order
 
-- README.md
-- shopify-ai-recommendation-app.md (scope and original logical schema)
-- docs/ARCHITECTURE.md (implementation boundaries)
-- docs/TASKS.md (ordered work and completion criteria)
-- docs/STEP_05_CUSTOMER_TRACKING.md when implementing tracking.
+- README.md and docs/TASKS.md.
+- PROJECT_SPEC.md (consolidated full specification); read relevant sections, not necessarily the entire snapshot for every task.
+- docs/ARCHITECTURE.md and the relevant Step 5–9 modular document before implementation; shopify-ai-recommendation-app.md is the original Steps 1–4 baseline.
+- Modular docs are editable source of truth; later step-specific requirements supersede historical baseline. Regenerate PROJECT_SPEC.md after meaningful specification edits.
 
 If requirements conflict, identify the conflict. Prefer the latest approved implementation document over the historical baseline for implementation details. Never silently change the product scope. Record material decisions in docs/decisions/NNNN-short-name.md.
 
@@ -53,6 +52,13 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 - Recommendations degrade to contextual or catalog-only results when history or consent is unavailable.
 - Do not expose personalized responses through shared public caches.
 - Never send customer activity or personal data to an AI provider without an explicitly approved design and appropriate permissions.
+
+## Additional implementation guardrails
+
+- T01–T14 are sequential; do not implement deferred Phase 2/3 features during MVP. No production billing, hosting, app submission or deployment without owner approval. Use current Shopify App Pricing when supported; do not invent commercial prices.
+- Product ranking scores are heuristic relevance, not purchase probabilities. Never claim FBT, compatibility, personalization, discounts or attributed revenue without qualifying evidence. No automatic optional cart additions.
+- Storefront market availability, variant and live price must be checked using supported Shopify context. No checkout theme blocks; separate eligible extensions are future scope.
+- Record actual implementation evidence and blockers in docs/TASKS.md. Keep master snapshot synchronized after documentation changes. If a later decision is not yet approved, use an explicitly labeled dev-only placeholder or defer that capability.
 
 ## Definition of done
 

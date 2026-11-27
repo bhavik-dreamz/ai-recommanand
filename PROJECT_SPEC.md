@@ -1,0 +1,1215 @@
+# Shopify AI Product Recommendation App — Complete Development Specification
+
+**Version:** 1.0 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
+
+This consolidated Markdown contains all requirements, logical schema, recommendation algorithms, implementation contracts, privacy controls, release plan and coding-agent instructions. Modular sources in docs/ and the original baseline remain editable sources of truth. Later step-specific decisions supersede earlier historical proposals. All defaults are proposed, not production commitments. Commercial pricing, hosting, protected-data approval and live transport/identity/attribution validation remain open. Start with T01 only.
+
+## Contents
+
+- Part A — Original scope, architecture and logical database (Steps 1–4)
+- Part B — Implementation architecture
+- Part C — Step 5 tracking
+- Part D — Step 6 recommendation engine
+- Part E — Step 7 storefront and admin
+- Part F — Step 8 analytics and billing
+- Part G — Step 9 release and operations
+- Part H — Task roadmap
+- Part I — Agent instructions
+
+## Part A — Original scope, architecture and logical database (Steps 1–4)
+
+### Shopify AI Product Recommendation App
+
+**Historical development baseline — Steps 1–4**  
+**Status:** Architecture and requirements draft; implementation not started.  
+**Scope:** Public Shopify app, built from scratch, supporting multiple merchants.
+
+#### 1. Project overview
+
+Build a Shopify app that recommends products based on storefront activity, product attributes, purchase history, complementary product relationships and merchant rules. The app should improve product discovery, cross-selling, upselling and average order value, with measurable recommendation performance.
+
+##### 1.1 Objectives
+
+- Track permitted guest and logged-in customer activity.
+- Synchronize Shopify products, variants, collections and eligible order data.
+- Generate personalized, related, similar and complementary product recommendations.
+- Identify frequently bought together products and useful product combinations.
+- Provide configurable storefront widgets without editing merchant theme source files.
+- Give merchants control over recommendation rules, performance reports and billing.
+- Keep each merchant's data isolated and respect customer privacy and consent.
+
+#### 2. Application architecture
+
+```mermaid
+flowchart TD
+    S[Shopify store] --> P[Web Pixel and storefront widgets]
+    S --> A[GraphQL Admin API and webhooks]
+    P --> I[Event ingestion API]
+    A --> Q[Sync and background jobs]
+    I --> D[(PostgreSQL)]
+    Q --> D
+    D --> R[Hybrid recommendation engine]
+    R --> C[Recommendation cache]
+    C --> W[Storefront widgets]
+    W --> I
+    D --> M[Merchant dashboard and analytics]
+```
+
+##### 2.1 Proposed technology stack
+
+| Component | Technology |
+|---|---|
+| Shopify app | Shopify CLI and React Router app template |
+| Merchant dashboard | React and Shopify Polaris components supported by the selected template |
+| Backend | Node.js / TypeScript |
+| Primary database | PostgreSQL |
+| ORM | Prisma |
+| Product similarity | PostgreSQL + pgvector and embeddings (Phase 2) |
+| Caching | Redis, when required |
+| Activity tracking | Shopify Web Pixels API and supported custom events |
+| Data synchronization | Shopify GraphQL Admin API and webhooks |
+| Storefront widgets | Theme App Extensions, app blocks / app embeds |
+| Background processing | Durable job queue and workers |
+| Advanced ML | Python if justified by future requirements |
+
+Use the current supported Shopify app template and API version at implementation time. Do not assume that every storefront, checkout or customer data capability is available without approval.
+
+##### 2.2 Hybrid recommendation engine
+
+| Method | Input / approach |
+|---|---|
+| Recently viewed | Recent eligible product view events |
+| Similar products | Product category, attributes, tags, title and price; semantic embeddings later |
+| Related products | Collections, categories and merchant mappings |
+| Frequently bought together | Distinct eligible orders containing product pairs; minimum support and confidence |
+| Complementary products | Product compatibility attributes, merchant mappings and co-purchase evidence |
+| Behaviour-based | Recent views, searches, cart additions and removals; recency and frequency |
+| Trending products | Recent views or sales with time decay |
+| Best sellers | Eligible sales counts over a configured time window |
+| Cart recommendations | Products compatible with cart contents, excluding items already in cart |
+| Upsell / cross-sell | Relevant alternatives or complementary items; price and compatibility checks |
+| Collaborative filtering | Similar visitor or customer behaviour within a single store (Phase 2) |
+| Buy again | Eligible past purchases, suitable replenishable items |
+| Personalized offers | Merchant-configured eligible offers (later phase) |
+
+##### 2.3 Recommendation pipeline
+
+1. Receive shop, widget, visitor/session (if permitted), page and cart context.
+2. Retrieve candidates from relevant algorithms and merchant-defined mappings.
+3. Filter unpublished, unavailable, incompatible, excluded and duplicate products. Apply market, price and inventory constraints where applicable.
+4. Normalize algorithm scores and combine them with configurable weights.
+5. Apply merchant boosts and priorities; enforce exclusions over boosts.
+6. Return ranked product IDs, reason codes, recommendation request ID and algorithm version.
+7. Record actual impressions, clicks and eligible conversions to evaluate results.
+
+Illustrative score (not trained or validated):
+
+```text
+score = 0.30 * behaviour_relevance
+      + 0.25 * product_similarity
+      + 0.25 * co_purchase_relevance
+      + 0.10 * popularity
+      + 0.10 * merchant_boost
+```
+
+Normalize signals to comparable scales and redistribute weights when signals are unavailable. Tune per widget and evaluate against a baseline. Use non-personalized related products or best sellers as a cold-start fallback. Avoid presenting scores as purchase probabilities unless calibrated.
+
+An LLM API is not required for every request. Begin with deterministic ranking and precomputed relationships; introduce embeddings and advanced models later. Never send raw customer activity or unnecessary personal information to an external AI service.
+
+#### 3. Features and merchant dashboard
+
+##### 3.1 Modules
+
+| Module | Function |
+|---|---|
+| Dashboard | Installation, onboarding, health and performance overview |
+| Products | Product, variant and collection synchronization |
+| Customer behaviour | Aggregate insights and consent-aware event processing |
+| AI recommendations | Candidate generation and ranking |
+| Product relationships | Similar, related, complementary and bought-together mappings |
+| Product bundles | Suggested combinations; actual cart/bundle mechanics are separate |
+| Widgets | Configure storefront placement, design and recommendation type |
+| Rules | Merchant-controlled inclusion, exclusion, boosts and restrictions |
+| Analytics | Impressions, clicks, add-to-cart, attributed orders and revenue |
+| Plans & billing | Subscription lifecycle and entitlements |
+| Settings | Configuration, privacy, retention and support |
+
+##### 3.2 Widget configuration
+
+- Heading, recommendation algorithm, layout (carousel/grid/list), number of products.
+- Display product image, title, price and optional add-to-cart control.
+- Responsive appearance and theme compatibility.
+- Hide unavailable products; prevent duplicate recommendations where practical.
+- Enable/disable per widget and placement; preview settings.
+- Manual product mappings, exclusions, boosts, collection and price restrictions.
+- Fallback strategy if the algorithm has insufficient data.
+
+##### 3.3 Storefront placements
+
+| Placement | Suggested widget |
+|---|---|
+| Homepage | Personalized recommendations, trending, best sellers |
+| Product page | Similar, related, complementary, frequently bought together |
+| Collection page | Relevant or personalized products |
+| Cart page | Cart cross-sell and complementary items |
+| Cart drawer | Complementary items, where compatible with the theme |
+| Search page | Relevant product suggestions |
+| Checkout / thank-you | Future extension, subject to platform and plan eligibility |
+
+Theme integration should use supported app extensions. Cart drawer, checkout, thank-you and other placements need their own compatibility and eligibility checks. A recommendation widget is not automatically a Shopify bundle or a discount mechanism.
+
+##### 3.4 Events to collect
+
+| Internal event | Purpose |
+|---|---|
+| product_viewed | Product interest |
+| collection_viewed | Category interest |
+| search_submitted | Purchase intent; sanitize or minimize query data |
+| product_added_to_cart | Strong purchase intent |
+| product_removed_from_cart | Update preferences |
+| checkout_completed | Eligible purchase signal; reconcile with order data |
+| recommendation_impression | Actual visible recommendation exposure |
+| recommendation_clicked | Recommendation engagement |
+| recommendation_added_to_cart | Recommendation engagement / conversion funnel |
+
+Use Shopify's supported standard events where available. Recommendation-specific events require supported custom instrumentation. Guest IDs are pseudonymous, not inherently anonymous; respect privacy settings and consent. Deduplicate events and avoid assuming a guest can always be linked to a logged-in customer across devices.
+
+##### 3.5 Analytics definitions
+
+- CTR = recommendation clicks / impressions.
+- Click-to-order rate = attributed orders / recommendation clicks (define eligible population and window).
+- Attributed revenue = eligible line-item revenue assigned under an explicit attribution model; account for refunds and currency.
+- Show date ranges, widget breakdowns, clicks, conversions and data quality/sync status.
+- Attributed revenue is not necessarily incremental revenue. Use A/B testing in a later phase to measure causal lift.
+
+##### 3.6 Development priorities
+
+**Phase 1 — MVP**
+
+- App installation/authentication, tenant isolation, subscriptions and privacy requirements.
+- Product/variant/collection synchronization and eligible order data.
+- Consent-aware activity tracking, guest sessions and event deduplication.
+- Related, similar, recently viewed, frequently bought together and basic behaviour-based recommendations.
+- Theme widgets, manual rules, basic analytics and cold-start fallbacks.
+
+**Phase 2 — Advanced AI**
+
+- Semantic product matching using embeddings / pgvector.
+- Collaborative filtering, materialized customer preferences, advanced ranking and combinations.
+- Improved attribution, A/B testing and automated evaluation.
+
+**Phase 3 — Premium features**
+
+- Predictive purchase behaviour, visual matching, natural-language discovery.
+- Personalized offers, automated optimization, advanced reporting and eligible checkout integrations.
+
+#### 4. Database architecture
+
+Use a shared PostgreSQL database with logical multi-tenant isolation. All store-owned records must carry `shop_id`. Every query, foreign key, cache key, job and recommendation request must be tenant-scoped. Use composite foreign keys such as `(shop_id, product_id)` referencing `(shop_id, id)` to prevent cross-tenant references. Consider PostgreSQL row-level security as defense in depth.
+
+##### 4.1 Conventions
+
+- `id`: UUID primary key unless specified; add `UNIQUE(shop_id, id)` on referenced tenant tables.
+- `shop_id`: non-null foreign key to `shops.id` on all store-owned tables.
+- Shopify GraphQL resource IDs: strings, not numeric IDs.
+- Timestamps: timezone-aware (`timestamptz`); use UTC for storage.
+- Money: fixed-precision decimal and currency code, never floating point.
+- Flexible configurations: JSONB with validated schemas.
+- Add `created_at` and `updated_at` to mutable entities as appropriate.
+- Fields marked `?` are nullable. Exact lengths, enum values, deletion policies and Prisma mappings will be finalized during implementation.
+
+##### 4.2 Logical schema (24 tables)
+
+The following is a design reference, not an executable SQL or Prisma migration.
+
+| # | Table | Fields (in addition to `id`, `shop_id`, where applicable) | Phase |
+|---|---|---|---|
+| 1 | `shops` | shopify_shop_id, shop_domain, shop_name, currency, timezone, status, installed_at, uninstalled_at? | 1 |
+| 2 | `shopify_sessions` | template-compatible session ID (string PK), encrypted access token, scope, online/offline session details, expires_at?; minimize additional session data | 1 |
+| 3 | `shop_settings` | tracking_enabled, personalization_enabled, recommendation_weights (JSONB), retention_settings (JSONB), settings (JSONB) | 1 |
+| 4 | `products` | shopify_product_id, title, handle, description, product_type, category?, vendor, tags[], attributes (JSONB), image_url?, min_price, max_price, currency, status, available, updated_at | 1 |
+| 5 | `product_variants` | product_id, shopify_variant_id, title, sku?, price, compare_at_price?, inventory_quantity?, available, options (JSONB) | 1 |
+| 6 | `collections` | shopify_collection_id, title, handle | 1 |
+| 7 | `product_collections` | product_id, collection_id; composite primary or unique key | 1 |
+| 8 | `customers` | shopify_customer_id, total_orders, total_spent, currency, last_purchase_at? | 1 |
+| 9 | `visitors` | visitor_key, customer_id?, consent_state (JSONB), first_seen_at, last_seen_at | 1 |
+| 10 | `visitor_sessions` | visitor_id, device_type?, started_at, last_activity_at | 1 |
+| 11 | `customer_events` | source_event_id, visitor_id?, session_id?, customer_id?, event_type, product_id?, variant_id?, collection_id?, search_query?, event_data (JSONB), occurred_at | 1 |
+| 12 | `orders` | shopify_order_id, customer_id?, total_amount, currency, order_status, financial_status, ordered_at | 1 |
+| 13 | `order_items` | order_id, shopify_line_item_id, product_id?, variant_id?, quantity, unit_price, refunded_quantity, net_amount | 1 |
+| 14 | `product_relationships` | source_product_id, target_product_id, relationship_type, similarity_score, purchase_count, confidence_score, calculated_at | 1 |
+| 15 | `product_embeddings` | product_id, embedding (vector), model_version, content_hash, updated_at | 2 |
+| 16 | `customer_preferences` | visitor_id, preferred_categories (JSONB), preferred_brands (JSONB), preferred_attributes (JSONB), min_preferred_price?, max_preferred_price?, currency?, updated_at | 2 |
+| 17 | `recommendation_widgets` | name, heading, widget_type, placement, product_limit, layout, configuration (JSONB), is_active | 1 |
+| 18 | `recommendation_rules` | widget_id?, rule_type, conditions (JSONB), actions (JSONB), priority, is_active | 1 |
+| 19 | `recommendation_items` | request_id, visitor_id?, widget_id, source_product_id?, recommended_product_id, score, rank, reason, algorithm_version, generated_at, expires_at | 1 |
+| 20 | `recommendation_events` | recommendation_item_id, source_event_id, event_type, order_item_id?, attributed_revenue?, currency?, occurred_at | 1 |
+| 21 | `analytics_daily` | widget_id, date, currency, impressions, clicks, add_to_carts, conversions, attributed_revenue | 1 |
+| 22 | `subscriptions` | shopify_subscription_id, plan_name, status, price, currency, current_period_end? | 1 |
+| 23 | `sync_jobs` | job_type, status, cursor?, retry_count, error_message?, started_at?, completed_at? | 1 |
+| 24 | `webhook_events` | shopify_webhook_id, topic, status, retry_count, received_at, processed_at? | 1 |
+
+For `shops`, there is no self-referencing `shop_id`. Adapt `shopify_sessions` to the official session adapter instead of assuming a custom schema is interchangeable. A dedicated plan, inventory location, market pricing, attribution or recommendation-request table may be useful as requirements expand. The MVP can defer some proposed tables where simpler storage suffices.
+
+##### 4.3 Main entity relationships
+
+```mermaid
+erDiagram
+    SHOPS ||--o{ PRODUCTS : owns
+    SHOPS ||--o{ VISITORS : owns
+    SHOPS ||--o{ CUSTOMERS : owns
+    SHOPS ||--o{ ORDERS : owns
+    SHOPS ||--o{ RECOMMENDATION_WIDGETS : configures
+    PRODUCTS ||--o{ PRODUCT_VARIANTS : contains
+    PRODUCTS ||--o{ PRODUCT_COLLECTIONS : belongs_to
+    COLLECTIONS ||--o{ PRODUCT_COLLECTIONS : contains
+    CUSTOMERS o|--o{ VISITORS : may_link
+    VISITORS ||--o{ VISITOR_SESSIONS : starts
+    VISITOR_SESSIONS o|--o{ CUSTOMER_EVENTS : contains
+    PRODUCTS o|--o{ CUSTOMER_EVENTS : concerns
+    CUSTOMERS o|--o{ ORDERS : places
+    ORDERS ||--o{ ORDER_ITEMS : contains
+    PRODUCTS o|--o{ ORDER_ITEMS : references
+    PRODUCTS ||--o{ PRODUCT_RELATIONSHIPS : source
+    PRODUCTS ||--o{ PRODUCT_RELATIONSHIPS : target
+    RECOMMENDATION_WIDGETS ||--o{ RECOMMENDATION_ITEMS : generates
+    PRODUCTS ||--o{ RECOMMENDATION_ITEMS : recommended
+    RECOMMENDATION_ITEMS ||--o{ RECOMMENDATION_EVENTS : records
+    RECOMMENDATION_WIDGETS ||--o{ ANALYTICS_DAILY : aggregates
+```
+
+##### 4.4 Relationship types
+
+```text
+SIMILAR
+RELATED
+COMPLEMENTARY
+FREQUENTLY_BOUGHT_TOGETHER
+FREQUENTLY_VIEWED_TOGETHER
+UPSELL
+CROSS_SELL
+SEMANTIC_MATCH
+MANUAL_MATCH
+```
+
+Store directional product pairs with a unique constraint on `(shop_id, source_product_id, target_product_id, relationship_type)`. Prevent self-relations. Store relationship evidence and timestamps. For co-purchase ranking, use distinct orders and consider support, confidence and popularity bias. A product pair does not necessarily represent a validated multi-item bundle or physical compatibility.
+
+##### 4.5 Example customer activity
+
+| Visitor | Event | Product / search | Time |
+|---|---|---|---|
+| V001 | View | Phone | 10:00 |
+| V001 | View | Phone | 10:02 |
+| V001 | Search | Phone cover | 10:04 |
+| V001 | View | Compatible case | 10:05 |
+| V001 | Add to cart | Phone | 10:08 |
+| V001 | View | Screen protector | 10:10 |
+| V001 | Purchase | Phone | 10:15 |
+
+Potential recommendations: compatible case, screen protector, compatible charger and other relevant accessories. Verify product compatibility before recommending. A customer who already purchased a phone may not need another phone immediately.
+
+##### 4.6 Indexes and constraints
+
+| Table | Recommended index / unique constraint |
+|---|---|
+| shops | UNIQUE(shop_domain); UNIQUE(shopify_shop_id) |
+| shop_settings | UNIQUE(shop_id) |
+| products | UNIQUE(shop_id, shopify_product_id) |
+| product_variants | UNIQUE(shop_id, shopify_variant_id); INDEX(shop_id, product_id) |
+| collections | UNIQUE(shop_id, shopify_collection_id) |
+| product_collections | UNIQUE(shop_id, product_id, collection_id); INDEX(shop_id, collection_id) |
+| customers | UNIQUE(shop_id, shopify_customer_id) |
+| visitors | UNIQUE(shop_id, visitor_key) |
+| visitor_sessions | INDEX(shop_id, visitor_id, last_activity_at) |
+| customer_events | UNIQUE(shop_id, source_event_id); INDEX(shop_id, visitor_id, occurred_at DESC) |
+| orders | UNIQUE(shop_id, shopify_order_id); INDEX(shop_id, ordered_at) |
+| order_items | UNIQUE(shop_id, order_id, shopify_line_item_id); INDEX(shop_id, product_id) |
+| product_relationships | UNIQUE(shop_id, source_product_id, target_product_id, relationship_type); INDEX(shop_id, source_product_id, relationship_type, similarity_score DESC) |
+| product_embeddings | UNIQUE(shop_id, product_id, model_version); vector index when needed |
+| customer_preferences | UNIQUE(shop_id, visitor_id) |
+| recommendation_items | UNIQUE(shop_id, request_id, rank); INDEX(shop_id, expires_at) |
+| recommendation_events | UNIQUE(shop_id, source_event_id); INDEX(shop_id, occurred_at) |
+| analytics_daily | UNIQUE(shop_id, widget_id, date, currency) |
+| webhook_events | UNIQUE(shop_id, shopify_webhook_id) |
+
+Use idempotent upserts and appropriate composite foreign keys. Avoid over-indexing high-write event tables. Partitioning may be useful as volume increases; PostgreSQL partitioning can require changes to uniqueness constraints and deduplication design. Keep an explicit migration strategy.
+
+##### 4.7 Capacity planning
+
+Illustrative workload: 100 stores × 500 daily visitors × 10 events per visitor = 500,000 events/day. With 90 days of retention, this is 45 million activity records. At an assumed 500 bytes per record, the raw payload estimate is 22.5 GB, excluding indexes, row overhead, backups and other tables.
+
+- Retention must be justified and configurable within legal/platform requirements.
+- Aggregate older events when permitted; delete raw data on schedule.
+- Precompute product relationships with background jobs.
+- Cache recommendation candidates or results using tenant-scoped keys and short TTLs; invalidate when relevant inventory, rules or catalog data change.
+- Monitor ingestion throughput, queue lag, recommendation latency, storage and error rates.
+
+##### 4.8 Privacy, security and compliance
+
+- Use official authentication flows; encrypt access tokens and secrets.
+- Verify webhook signatures using the raw request body and process events idempotently.
+- Authenticate merchant actions and validate storefront request context; treat client event payloads as untrusted.
+- Respect Shopify customer privacy settings and consent requirements; support withdrawal and deletion.
+- Request only necessary API scopes and obtain protected customer data approvals where required.
+- Verify current order-history access limits and approvals (including `read_all_orders` if needed); support limited historical data.
+- Implement required privacy webhooks: `customers/data_request`, `customers/redact`, `shop/redact`, and uninstall handling.
+- Apply deletion to related events, preferences, recommendation records, caches and backups under a documented policy.
+- Do not collect names, emails, phone numbers or sensitive identifiers unless justified and approved. Sanitize search terms and free-form payloads.
+- Never expose individual customer behaviour or recommendations to another merchant.
+- Use rate limiting, secure logs, least-privilege database access and tenant-isolation tests.
+
+#### Historical handoff note (superseded by Steps 5–9)
+
+At the time this baseline was written, the project had completed planning through Step 4. Steps 5–9 below now complete the MVP planning specification. The next planning step is **Step 5: Customer Activity Tracking System**, including pixel installation, guest identification, consent, event payloads, ingestion endpoints, deduplication and session handling.
+
+##### Decisions still to finalize
+
+- Exact app name, pricing tiers, hosting provider and monthly infrastructure budget.
+- Shopify distribution, API version, access scopes and review requirements.
+- Final Prisma schema and migrations, job queue implementation and retention policy.
+- Widget attribution window, compatibility rules and recommendation scoring weights.
+- Load testing targets, monitoring and operational support.
+
+##### Official references for implementation verification
+
+- Shopify app development: https://shopify.dev/docs/apps
+- GraphQL Admin API: https://shopify.dev/docs/api/admin-graphql
+- Web Pixels API: https://shopify.dev/docs/api/web-pixels-api
+- Theme App Extensions: https://shopify.dev/docs/apps/build/online-store/theme-app-extensions
+- Webhooks: https://shopify.dev/docs/apps/build/webhooks
+- Prisma documentation: https://www.prisma.io/docs
+- pgvector: https://github.com/pgvector/pgvector
+
+These references are starting points; current API capabilities and policies should be checked before coding. No implementation, live testing, Shopify approval or production deployment has been performed as part of this document.
+
+
+---
+
+## Part B — Implementation architecture
+
+### Implementation architecture
+
+Status: proposed target, not an existing source tree. This refines Steps 1–4; build in the order in TASKS.md. Steps 5–9 provide detailed contracts and later implementation decisions (including Shopify App Pricing, market-aware rendering, order reconciliation and attribution). They take precedence over early illustrative route and schema proposals.
+
+#### 1. Runtime and boundaries
+
+Use a modular monolith initially: a Shopify React Router application serves authenticated merchant routes, public storefront endpoints, and webhook endpoints; a separate worker process handles synchronization, relationship calculation, retention, and aggregation using a durable PostgreSQL-backed job queue. Choose the queue implementation at T03 and record the decision. Redis and pgvector remain optional Phase 2 improvements.
+
+| Boundary | Responsibility | Trust |
+|---|---|---|
+| Merchant admin | Settings, widgets, billing, sync status | Shopify admin authentication |
+| Web pixel extension | Collect permitted events in Shopify sandbox | Untrusted client observations |
+| Theme app extension | Render products; publish widget events | Untrusted client, signed app proxy for server data |
+| Ingestion API | Validate, resolve tenant, deduplicate, persist | Write-only scoped pixel capability or verified proxy |
+| Webhooks | Catalog/orders/uninstall/privacy | Shopify signature verification |
+| Domain services | Tracking, catalog, recommendation, analytics | Server-only, explicit tenant |
+| PostgreSQL | Tenant data, indexes, job state | Private network and least privilege |
+| Worker | Durable asynchronous jobs | Server-only, tenant-scoped job context |
+
+```mermaid
+flowchart LR
+  Admin[Shopify admin] --> Auth[Admin routes]
+  Pixel[Web pixel] --> Ingest[Event ingestion]
+  Theme[Theme widgets] --> Proxy[Verified app proxy]
+  Shop[Shopify webhooks] --> Hook[Webhook inbox]
+  Auth --> Services[Domain services]
+  Proxy --> Services
+  Ingest --> Services
+  Hook --> DB[(PostgreSQL)]
+  Services --> DB
+  DB <--> Worker[Background worker]
+  Worker --> API[Shopify Admin GraphQL]
+  Services --> Rank[Recommendation engine]
+  Rank --> DB
+```
+
+#### 2. Target repository layout
+
+Adapt generated files rather than replacing the Shopify scaffold. Names below are proposed. Preserve routing conventions generated by the installed React Router template.
+
+```text
+/
+  AGENTS.md
+  CLAUDE.md
+  README.md
+  shopify-ai-recommendation-app.md
+  PROJECT_SPEC.md
+  docs/
+    ARCHITECTURE.md
+    STEP_05_CUSTOMER_TRACKING.md
+    STEP_06_RECOMMENDATION_ENGINE.md
+    STEP_07_STOREFRONT_AND_ADMIN.md
+    STEP_08_ANALYTICS_AND_BILLING.md
+    STEP_09_RELEASE_AND_OPERATIONS.md
+    TASKS.md
+    decisions/
+  app/
+    routes/                         # auth, admin, API resource and webhook routes
+    shopify.server.ts               # generated Shopify SDK configuration
+    db.server.ts                    # single Prisma client
+    config/env.server.ts
+    lib/
+      tenant.server.ts              # verified tenant context
+      logger.server.ts
+      errors.ts
+    modules/
+      shops/                        # installation, tenant and settings
+      catalog/                      # products, variants, collections
+      tracking/
+        event.schema.ts             # pure shared-compatible contracts
+        normalize.ts
+        tracking.service.server.ts
+        tracking.repository.server.ts
+        identity.server.ts
+        session.server.ts
+        pixel-install.server.ts
+        ingestion-auth.server.ts
+      orders/
+      recommendations/
+        candidates.server.ts
+        ranking.server.ts
+        filters.server.ts
+      widgets/
+      analytics/
+      billing/
+      privacy/
+      jobs/
+    components/                     # admin-only shared components
+  extensions/
+    recommendation-pixel/
+      shopify.extension.toml
+      src/index.ts
+    recommendation-widgets/
+      blocks/
+      assets/
+      locales/
+      shopify.extension.toml
+  prisma/
+    schema.prisma
+    migrations/
+  workers/
+    index.ts
+  tests/
+    unit/
+    integration/
+    fixtures/
+    e2e/
+  .env.example
+  .gitignore
+  package.json
+  shopify.app.toml
+  [generated React Router / Shopify configuration]
+```
+
+Do not create empty modules merely to match the diagram. Add them as tasks require. Extension bundles must not import server modules; share only pure types/validation where tooling supports it.
+
+#### 3. Server contracts and data
+
+Use explicit TenantContext in all services/repositories. TenantContext contains internal shopId plus canonical shop domain obtained from verified installation/authentication; resolve once per request. No global mutable tenant state. Use composite foreign keys including shop_id, unique constraints and explicit tenant filters. Keep Shopify-generated session adapter shape compatible; map shop domains to internal shops at boundary. PostgreSQL transactions protect multi-record writes. Store money as decimal and currency, use UTC, use Shopify GIDs for catalog identity. Treat unknown/deleted product references as nullable or unresolved without inventing products.
+
+| Resource (logical, map to scaffold) | Verb | Authorization |
+|---|---|---|
+| /app/* | GET/POST | authenticate.admin |
+| /api/pixel/events | POST | installation-scoped write-only capability; no reads |
+| /apps/recommendations/products | GET | Shopify-signed app proxy; server validates context |
+| /apps/recommendations/widget-events | POST | verified proxy, permitted telemetry only; alternatively custom pixel events |
+| /webhooks/* | POST | authenticate.webhook |
+
+The external /apps/... prefix is illustrative; resolve the actual configured proxy path, including merchant customization. Verify request signatures, not merely origin headers. Use POST for writes, no writes in GET. Never expose internal UUIDs, secrets, or raw customer data in storefront output.
+
+#### 4. Processing paths
+
+Catalog sync: installation -> initial paginated/bulk GraphQL import -> upsert products/variants/collections -> product webhooks -> incremental refresh and periodic reconciliation. Handle throttling, pagination, retries, deletions and market-specific availability.
+
+Tracking: consent -> normalized browser event -> scoped ingress -> bounded validation -> transactionally deduplicate and persist -> asynchronously aggregate -> future recommendation candidates. Step 5 defines details.
+
+Orders: verified order webhook or approved GraphQL sync -> normalized order and line items -> reconcile updates/refunds/cancellations -> product-pair evidence. Never treat pixel purchase signals as financial truth.
+
+Recommendations: request context -> tenant-scoped catalog candidates -> applicable algorithm -> constraints (availability, publication, compatibility, merchant rules) -> deterministic ranking -> response. Cache contextual candidates only initially; personalized cache requires tenant, visitor, market, widget and consent isolation. No cross-store pooling.
+
+#### 5. Configuration and environments
+
+Use development store first. Template determines actual required environment variables. Document DATABASE_URL, Shopify API key/secret and app URL, plus server-only ingestion signing key/rotation configuration; separate environments. No values in repo. Maintain .env.example with placeholders, and ignore .env*, except example, plus generated secrets, node_modules and local logs. Use HTTPS for app/pixel traffic. Validate configuration at startup.
+
+Keep current supported Node, CLI, template, dependency lockfile and stable Shopify API version recorded. Use generated package scripts (dev/build/typecheck/lint/test as available); add missing quality scripts explicitly. CI runs install with lockfile, lint, typecheck, unit/integration tests with disposable PostgreSQL, build and relevant Shopify security checks.
+
+#### 6. Deployment and scalability
+
+Deploy app and worker separately from same codebase; managed PostgreSQL with backups and restore testing. Choose hosting/budget before production. Use bounded queues, retry with jitter, dead-letter handling, metrics and alerts. Proposed dev targets: max 20 events/32 KiB per request; event acceptance p95 under 300 ms and recommendation p95 under 300 ms in a declared load-test scenario, not guaranteed SLAs. Do not block storefront rendering on analytics.
+
+Review privacy, network declarations, protected data permissions, API limits, billing and App Store requirements before submission. No production launch without live multi-store and privacy acceptance.
+
+#### 7. References
+
+- https://shopify.dev/docs/apps/build/build?framework=reactRouter
+- https://shopify.dev/docs/apps/build/security/app-server/authenticate-every-request
+- https://shopify.dev/docs/apps/build/security/storefront/declare-network-access
+- https://shopify.dev/docs/apps/build/online-store/app-proxies
+- https://shopify.dev/docs/apps/build/compliance/privacy-law-compliance
+- https://www.prisma.io/docs
+
+Verify against the selected stable version during implementation.
+
+
+---
+
+## Part C — Step 5 tracking
+
+### Step 5 — Customer Activity Tracking System
+
+Status: implementation specification; no code or live dev-store tests yet. Prerequisites: T01–T04 in TASKS.md. This document covers tracking only, not recommendation model training.
+
+#### 5.1 Goal and scope
+
+Capture permitted storefront activity for both guests and known customers, with reliable shop isolation, privacy controls and duplicate handling. Store enough signals to support recently viewed products, preferences, co-view relationships, cart relevance and eventual recommendation attribution. Default to anonymous/pseudonymous browsing; never require login.
+
+MVP: Shopify Online Store app pixel plus authenticated order webhooks. Theme widget custom events are defined now and implemented when widgets exist. Checkout signals are best-effort; confirmed purchases come from Shopify server-side order data. Customer account and non-online-store surfaces are deferred.
+
+```mermaid
+sequenceDiagram
+  participant V as Visitor
+  participant P as Shopify app pixel
+  participant I as Ingestion route
+  participant D as PostgreSQL
+  participant W as Worker
+  V->>P: Product interaction
+  P->>P: Check permissions and normalize
+  P->>I: Bounded event envelope
+  I->>I: Resolve installation, validate, rate limit
+  I->>D: Atomic dedupe and persist
+  I-->>P: Accepted / duplicate
+  W->>D: Aggregate eligible events
+```
+
+#### 5.2 Step A — Scaffold and install the pixel (T05)
+
+From the scaffolded app root, verify Shopify CLI help and generate a Web Pixel app extension:
+
+```sh
+shopify app generate extension --template web_pixel --name recommendation-pixel
+shopify app dev
+```
+
+Preserve generated extension UID and strict runtime. Add the documented pixel scopes to existing scope configuration, do not replace existing scopes blindly: write_pixels and read_customer_events; add read_pixels if required to query existing pixel state. Check current access-scope and protected data requirements; obtain approval before collecting protected data in production.
+
+Set explicit privacy purposes in extension TOML. Proposed conservative MVP: analytics AND preferences required; no advertising or sale/sharing. Reassess if business use changes.
+
+```toml
+[customer_privacy]
+analytics = true
+marketing = false
+preferences = true
+sale_of_data = "disabled"
+```
+
+Settings fields are generated/declared according to the selected extension schema. Use string fields for endpoint, installation identifier and scoped ingestion capability. These are browser-visible, not secrets. Do not place Shopify access tokens, signing keys or merchant credentials in pixel settings.
+
+Implement an authenticated merchant action and idempotent provisioning service:
+1. Resolve installed shop from verified admin context.
+2. Verify merchant explicitly enabled tracking and the permissions/scopes are available.
+3. Query existing WebPixel state; create with webPixelCreate if absent, update with webPixelUpdate if settings changed. Check GraphQL errors and userErrors.
+4. Store pixel ID, provisioning status and last error (sanitized). Use shop-level lock to avoid duplicate provisioning.
+5. Merchant disables tracking -> immediately block ingestion server-side, deactivate/delete pixel with supported API, invalidate capability and clear personalization cache. Retry failed deactivation without re-enabling ingestion.
+6. Verify Connected state in development store Settings > Customer events. Record actual API version and test evidence.
+
+#### 5.3 Step B — Event allowlist and payload mapping (T06)
+
+Subscribe only to needed standard events with the Web Pixels extension SDK; do not forward entire events or use all_events as the collector. Verify event shapes in installed typings and Shopify references. Map into our versioned internal names.
+
+| Shopify standard event | Internal type | Allowed business fields |
+|---|---|---|
+| product_viewed | PRODUCT_VIEWED | product GID, variant GID if present |
+| collection_viewed | COLLECTION_VIEWED | collection GID |
+| search_submitted | SEARCH_SUBMITTED | sanitized bounded query or catalog-derived keywords; omit if unsafe |
+| product_added_to_cart | CART_ADDED | product/variant GID, quantity |
+| product_removed_from_cart | CART_REMOVED | product/variant GID, quantity |
+| cart_viewed | CART_VIEWED | optional bounded product IDs, no cart token |
+| checkout_started | CHECKOUT_STARTED | minimal product context if approved |
+| checkout_completed | CHECKOUT_COMPLETED | order GID if available and approved, no contact or payment fields |
+| page_viewed | PAGE_VIEWED | optional approved page category only; off by default |
+
+Use event.id for idempotency, event.clientId as a pseudonymous source identifier, event.timestamp as observed event time. Do not assume identifiers are stable across browsers, devices, consent resets or surfaces. Shopify API field types can change; build explicit per-event adapters. Resolve product and variant IDs from documented fields or existing catalog; reject ambiguous mapping. Limit custom widget event names to app-owned namespace, e.g. ai_recommendations:impression and ai_recommendations:click; include a server-issued recommendation item reference and product ID only. Custom events are not private channels: no secrets or customer identifiers in them.
+
+Do not collect full URL/referrer, query strings from URL, email, phone, name, address, checkout/payment tokens, IP in app telemetry, user agent fingerprint, raw DOM, or complete checkout objects. Use search sanitization (length cap, strip contact-like strings; fail closed on suspicious content). Prefer derived catalog/category keywords to storing arbitrary search terms.
+
+#### 5.4 Step C — Consent and identity (T06–T07)
+
+Read init.customerPrivacy on pixel initialization. Subscribe to visitorConsentCollected and update the snapshot. Require analyticsProcessingAllowed and preferencesProcessingAllowed for the proposed collector; absent or false -> do not send, queue or retain new events. Shopify also enforces the pixel's declared privacy purposes. Do not bypass this via theme code or local storage.
+
+On withdrawal, stop collection, drop pending local data, stop personalized output and initiate the approved unlink/deletion or retention handling. Implement consent withdrawal on supported storefront privacy integration as needed; do not rely exclusively on a final pixel request (it may fail). A consent snapshot sent by the client is not independently verified proof of consent. Server checks merchant enablement and stored restrictions; use short-lived personalized contexts and fail closed when the current request lacks permitted context. Contextual recommendations remain available.
+
+Identity design:
+- Use HMAC(server-side tenant-specific derivation key, canonical shop ID + clientId) for stored visitor_key. Raw clientId is processed transiently; no raw value in logs.
+- Unique (shop_id, visitor_key). Same clientId in different stores yields different keys. Plan key rotation and erasure lookup before production.
+- Never use old Shopify tracking cookies, fingerprinting, IP or device matching. Do not generate a tracking identifier when consent is missing.
+- Guest MVP: keep customer_id null. Link to a customer only after a trusted Shopify identity signal (e.g. verified logged_in_customer_id in a signed app proxy request), with current consent and a carefully tested visitor binding. A proxy signature alone does not prove ownership of an arbitrary clientId. Defer persistent linking until a reviewed binding design and approved access exist.
+- Start a server session on first accepted event. Proposed timeout: 30 minutes inactivity. Use server receipt time for session decisions and monotonic last_activity_at; retain bounded client occurred_at separately. Serialize session creation per visitor (row lock or equivalent) to avoid parallel duplicates. Late events must not reopen old sessions or move last_activity_at backwards.
+- Cross-device identity merging is out of MVP scope. If browser identifiers are unavailable, do not invent a persistent identity.
+
+#### 5.5 Step D — Transport and ingestion contract (T07)
+
+POST /api/pixel/events (logical route, map to generated framework). The Shopify pixel runs in a sandbox, not an authenticated admin session. Design a separate, write-only endpoint. Shopify does not provide an intrinsic server-verifiable signature for each browser pixel event. A proposed signed installation capability contains issuer, audience=event-ingest, tenant/installation ID, key version, expiration; verify signature and active installation, rotate/revoke it, store no signing key in extension settings. It is **publicly observable/replayable** and limits tenant routing, not genuine event authenticity or individual identity. Rate limit per capability/install and globally, monitor abuse; never let it authorize data reads, billing or order writes. If Shopify's review or actual dev-store transport cannot support the design, stop and record the blocker; prefer a verified app proxy where supported, not a trust downgrade.
+
+For theme widget traffic use Shopify's signed app proxy (verified with authenticate.public.appProxy). Do not assume app proxy works across checkout or pixel sandbox surfaces. Dev-store spike must test HTTPS, sandbox fetch, CORS/preflight, cross-origin custom storefront domain, configured network access, browser restrictions, ad blockers, and expiry/rotation. CORS and Origin checks are not authentication. Avoid cookies for cross-origin pixel ingestion. Declare required external hosts in Shopify app configuration per current rules.
+
+Illustrative JSON (fake values):
+
+```json
+{
+  "schemaVersion": 1,
+  "events": [
+    {
+      "sourceEventId": "example-event-001",
+      "clientId": "example-pseudonymous-id",
+      "type": "PRODUCT_VIEWED",
+      "occurredAt": "2026-11-27T09:30:00.000Z",
+      "consent": {"analytics": true, "preferences": true},
+      "productGid": "gid://shopify/Product/10001",
+      "variantGid": "gid://shopify/ProductVariant/20001"
+    }
+  ]
+}
+```
+
+Send capability using an approved transport (prefer a header if sandbox/CORS allows; never URL query or logs). No shop_id or customer_id accepted in body. Server derives tenant from verified capability; scope all lookups. Use fetch with keepalive for small payloads where supported. Do not delay rendering or checkout for delivery. Prefer small immediate sends; batching is optional and in-memory only initially. Bound retries to transient errors (at most two retries with jitter and while consent remains valid). No infinite queue or local-storage backlog. If expired, stop and await newly provisioned settings, do not self-issue a new credential.
+
+Proposed bounds: 20 events and 32 KiB body per request, source ID/client ID 128 characters initially (verify platform length), query 128 characters, quantity 1–1000, timestamps within 24 hours of server time and not over 5 minutes in future; adjust with measured real payloads. Validate known event-specific fields and schemaVersion. Reject unknown fields and wrong-tenant product references. Unknown catalog product may be stored as unresolved GID when appropriate, never linked to a different shop. Return compact per-event statuses, no sensitive payloads.
+
+| Status | Meaning |
+|---|---|
+| 200 | Persisted and/or already processed; per-event accepted/duplicate/rejected status |
+| 400 | Malformed or unsupported envelope |
+| 401/403 | Missing/invalid capability, disabled or inactive installation |
+| 413 | Body too large |
+| 429 | Rate limited |
+| 503 | Temporary storage/service failure; limited retry |
+
+For a valid batch, validate individual events and return bounded statuses; only acknowledge after transaction commits. Log counts and reason codes, not raw inputs. Set no-store on responses. Enforce HTTP method and content type.
+
+#### 5.6 Step E — Persistence, deduplication and processing (T07)
+
+Implement minimum Prisma models incrementally, consistent with Step 4: shops, shop_settings, products/variants (catalog task), visitors, visitor_sessions, customer_events. Additional proposed fields: shop_settings.pixel_id, pixel_status, capability_version; customer_events.received_at, schema_version, product_gid/variant_gid when unresolved. Add restricted consent state metadata, not a raw consent history dump. Store no raw client identifier. Keep customer_id nullable and defer customer profile until required.
+
+Transaction for each eligible event:
+1. Assert active tenant and merchant tracking allowed; validate consent gate.
+2. Resolve visitor by tenant-scoped HMAC key and upsert, lock visitor for session resolution.
+3. Resolve catalog IDs under same tenant; validate variant belongs to product.
+4. Deduplicate by unique (shop_id, source_event_id), with namespace if multiple event producers share ID space. Create event and update session only for a newly inserted event.
+5. Commit, return status. A duplicate cannot increase counts or refresh session. Handle concurrent uniqueness conflicts by retrying or returning duplicate without side effects.
+6. Worker processes durable cursor/job and updates aggregates idempotently; do not execute recommendation calculations in request.
+
+Indexes: UNIQUE(shop_id, visitor_key); UNIQUE(shop_id, source_event_id); INDEX(shop_id, visitor_id, occurred_at DESC); INDEX(shop_id, event_type, occurred_at); INDEX(shop_id, visitor_id, last_activity_at). Enforce tenant-consistent FKs for visitor/session/product/variant. Avoid over-indexing; measure queries.
+
+Initial recommendation signal interpretation (not final scoring):
+- Product view: weak interest; capped repeated views.
+- Search: explicit intent if safe query matches catalog.
+- Cart add: stronger intent.
+- Cart remove: reduce current cart affinity, not necessarily product dislike.
+- Purchase: suppress unnecessary repeat suggestions; complementary opportunities. Reconcile against verified orders first.
+
+No purchase revenue from unverified pixel. Verified orders and line items are the authoritative input, even when checkout_completed never fires. Use explicit attribution windows later; do not double count order events and pixel events.
+
+#### 5.7 Step F — Privacy lifecycle and operations (T08)
+
+Merchant controls: enable/disable tracking, personalization toggle, pixel status, last successful ingestion, retention setting, aggregate event count and error rate. Do not show a raw customer activity feed with unnecessary identifiers.
+
+Proposed raw event retention: 90 days maximum initially, subject to legal, merchant and platform requirements; use shorter period if appropriate. Schedule batched deletions and aggregate only when permitted. Delete/unlink derived visitor/session data, preferences, recommendation items/events and caches as applicable. Document backup expiry and re-deletion after restore.
+
+Implement authenticated mandatory compliance webhook handlers (customers/data_request, customers/redact, shop/redact) plus app/uninstalled; handle duplicate deliveries and durable processing. On uninstall stop ingestion, revoke capability, cancel shop jobs and prevent data access; follow applicable deletion requirements. Keep only minimal operational audit metadata as permitted. Design a way to locate customer-linked records without storing direct personal information; anonymous records without a lawful linkage cannot be arbitrarily assigned to a person. Never claim compliance solely because these docs exist.
+
+Metrics: accepted/duplicate/rejected counts, error rates, latency, queue lag, retention job health, pixel provisioning status; use tenant-safe labels and avoid visitor IDs. Define caps/alerting and degradation during overload.
+
+#### 5.8 Step G — Testing and acceptance (T09)
+
+| Test | Expected result |
+|---|---|
+| Pixel installed twice | One configured pixel, no duplicate subscriptions |
+| Before consent or after withdrawal | No new tracked activity or personalized output |
+| Guest views product | One correctly mapped tenant-scoped event |
+| Same event twice concurrently | One event, no duplicate session/aggregate effects |
+| Same clientId in shops A and B | Separate visitor keys and records |
+| Shop A capability + shop B product | Reject or unresolved safely; never link cross-tenant |
+| Forged/expired/revoked capability | Rejected; no write |
+| Valid public capability reused | Bounded by dedupe/rate limit; never grants reads or identity |
+| Forged customer identity | Not linked |
+| 30-minute inactivity boundary | New session only after configured timeout |
+| Unknown fields, large payload, invalid type/time | Rejected without raw payload logs |
+| Checkout pixel blocked | Verified order still synchronizes |
+| Network offline/ad blocker | Storefront continues; bounded retries/no hidden tracking |
+| Uninstall/merchant disable | Ingestion disabled, keys revoked, jobs/cache controlled |
+| Redaction request + restore | Related permitted data removed and cleanup reapplied |
+
+Unit tests: event mappers, validation, privacy gate, ID derivation, session boundary, capability expiry, error classification. Integration tests with disposable PostgreSQL: transaction/dedup races, tenant constraints, jobs, retention. Manual/E2E on two development stores: pixel connection, actual consent banner, guest flow, cart, supported checkout, browser/network behavior and authenticated webhooks.
+
+Done only when implementation builds, tests pass, live acceptance evidence is recorded, privacy and security review blockers are resolved. If no dev store or credentials, mark live tests pending; do not mark the task complete.
+
+#### 5.9 Official implementation references
+
+- Build/activate pixels: https://shopify.dev/docs/apps/build/marketing/build-web-pixels
+- Events: https://shopify.dev/docs/api/web-pixels-api/standard-events
+- Privacy: https://shopify.dev/docs/api/web-pixels-api/pixel-privacy
+- SDK API: https://shopify.dev/docs/api/web-pixels-api/standard-api
+- Custom events: https://shopify.dev/docs/api/web-pixels-api/emitting-data
+- GraphQL mutation: https://shopify.dev/docs/api/admin-graphql/latest/mutations/webPixelCreate
+- Access scopes: https://shopify.dev/docs/api/usage/access-scopes
+- Proxy auth: https://shopify.dev/docs/apps/build/online-store/app-proxies/authenticate-app-proxies
+- Network access: https://shopify.dev/docs/apps/build/security/storefront/declare-network-access
+- Protected customer data: https://shopify.dev/docs/apps/launch/protected-customer-data
+- Mandatory privacy webhooks: https://shopify.dev/docs/apps/build/compliance/privacy-law-compliance
+
+Reviewed public reference material on 2026-11-27; verify exact API version, app review rules, SDK fields and sandbox behavior before implementation. The proposed signed capability transport, retention and session timeout are design choices, not Shopify-mandated defaults.
+
+
+---
+
+## Part D — Step 6 recommendation engine
+
+### Step 6 — Product intelligence and hybrid recommendation engine
+
+Status: implementation specification; all algorithms and thresholds are proposed and require testing. Prerequisites: T04 catalog, T09 tracking acceptance, T10 orders for co-purchase. Implement catalog-only fallback even if customer/order permissions are unavailable.
+
+#### 6.1 Product requirements and release scope
+
+MVP must support contextual related/similar products, frequently bought together (FBT), complementary/manual matching, recent views (with consent), trending/best sellers, cart cross-sell, and behaviour-based personalization. Implement deterministic scoring, explicit reason codes, merchant rules and fallbacks. Phase 2 adds semantic embeddings, collaborative filtering, richer bundles and experiments; Phase 3 may include visual matching, natural-language discovery, predictive models, personalized discounts and eligible checkout extensions. No paid model API is necessary for MVP. Do not represent rule-based scoring as a trained model.
+
+#### 6.2 Catalog and order prerequisites (T04, T10)
+
+- Import products, variants, taxonomy category, tags, vendor, descriptions (sanitize HTML), options, collections and explicitly configured product metafields using GraphQL Admin API. Use cursor pagination or supported bulk operations for larger catalogs. Stream bulk JSONL; validate completion and counts before applying deletion reconciliation. Track sync generation, source updatedAt, checkpoints and errors. Retry throttling with jitter; use actual GraphQL cost/throttle status; inspect GraphQL errors/userErrors even on HTTP 200.
+- Import publication and availability information where allowed; Admin ACTIVE does not imply storefront visibility. Inventory quantity alone is not purchasable status. Resolve current Online Store and market context using supported storefront APIs/Liquid; never display an unlisted or unavailable product as an eligible item. Prefer live storefront presentation for price, currency and selected variant. Avoid assuming single-currency values apply in all markets.
+- Request read_products and only additional scopes required by chosen inventory/publication fields. Use official template session adapter and offline authorized access for background tasks. Initial full import plus idempotent product/collection/inventory webhook handling (verify exact topics/scopes); reconcile periodically and invalidate changed candidate caches. Do not delete catalog based on a failed partial sync.
+- Orders: read_orders with required protected customer data approval; default historical access is limited, request read_all_orders only if necessary and approved. Import minimal order GID, processed/updated timestamps, eligibility status, currency and line items with product/variant GIDs, quantities, discounted amounts and refunds. Avoid contacts, addresses and payment details. Use authenticated create/update/cancel/refund notifications and refetch authoritative current order where appropriate. Normalize paid/partially refunded eligibility; exclude test, cancelled, fully refunded and non-qualifying orders. Define treatment of partially paid orders (MVP exclude until paid), gift cards and product deletions. Recalculate affected pair contributions on change, never increment blindly on webhook retries.
+- Order data unavailable -> disable FBT evidence from orders, use explicitly labeled catalog/co-view suggestions; no invented purchase counts. Use aggregate orders without customer-level linking unless separately reviewed and approved. Catalog-only mode is supported.
+
+#### 6.3 Data and jobs
+
+Use Step 4 tables products, product_variants, collections, product_collections, orders, order_items, product_relationships. Add explicit source_updated_at, catalog_sync_generation and order item net quantity/revenue fields as needed. Add migrations for product_daily_stats (shop_id, product_id, date, distinct_view_sessions, eligible_orders, net_units), product_pair_daily (shop_id, source, target, date, pair_order_count, co_view_sessions), job_runs and/or contribution ledger if needed for replay-safe incrementality. Every table has tenant-scoped unique keys and composite FKs; never introduce a global product lookup by naked Shopify GID.
+
+Keep relationship rows directional, unique (shop_id, source_product_id, target_product_id, relationship_type). Fields: similarity_score [0,1], evidence_count, confidence_score [0,1], evidence_metadata JSONB (aggregate only), algorithm_version, computed_at, valid_until. Add indexes for tenant + source + type + score; enforce source != target. Persist only top K (proposed 50 per source/type), use streaming/chunked computation. For order pairs deduplicate distinct product IDs per order, cap abnormal orders (proposed 50 unique products; skip or review oversized orders rather than arbitrarily bias counts). For co-views use distinct sessions, bounded session windows and distinct product IDs; do not treat repeat refresh as multiple independent votes.
+
+Jobs (proposed cadence, configurable with cost controls):
+- catalog delta: events + periodic reconciliation daily;
+- pair/popularity aggregates: hourly on dirty shops; rebuild eligible rolling window nightly;
+- catalog similarities: on changed products, batched nightly reconciliation;
+- retention: daily; invalidate affected derivatives;
+- full recompute: merchant-triggered with rate limit; queue job, not HTTP blocking.
+Use tenant + job type + window/version idempotency keys, leases, retries, dead-letter, cancellation on uninstall and transactional generation swap. Serve last valid generation during recalculation; never publish partial mixed generations. No scheduled work is running yet.
+
+#### 6.4 Candidate generation algorithms
+
+All candidate queries must filter tenant and use bounded results. Generate independent lists, normalize scores within defined formulas (not relative min-max per tiny candidate set), then deduplicate by product.
+
+A. Similar products (substitutes): category match (0.35), weighted tag Jaccard (0.25), normalized attribute overlap (0.20), title token Jaccard (0.10), price proximity (0.10). Jaccard = size(intersection)/size(union), empty union -> missing signal. Price proximity = exp(-abs(ln(candidatePrice/sourcePrice))) for positive same-currency prices. Missing features are omitted and remaining weights renormalized; require at least category or meaningful attributes and minimum two usable signals, else no similarity score. Use category/collection/tag index to retrieve candidates before calculating. Exclude source itself. Brand is optional signal, not hard match. A score is relevance, not purchase probability.
+
+B. Related products: shared collection/category + tag match, merchant-defined relationships, optional co-view evidence. Shared generic collections ("All", "Sale") are weak and configurable. Do not confuse similarity with compatibility.
+
+C. FBT: N = eligible distinct orders in window; nA, nB = orders containing A or B; nAB = distinct orders containing both. Support = nAB/N, directional confidence = nAB/nA, lift = nAB*N/(nA*nB). If any denominator zero, no score. Proposed minimum nAB >= 3, nA >= 5; smooth confidence = (nAB+1)/(nA+2). FBT score = clamp(0.55*smoothedConfidence + 0.25*clamp(log2(max(lift,1))/3,0,1) + 0.20*min(nAB/20,1),0,1). Prefer lift > 1 for positive association, allow merchant confirmed exceptions. Example N=1000,nA=100,nB=200,nAB=40 -> support .04, confidence .40, lift 2, score ~.50. A->B and B->A differ. Do not infer causation or compatibility. If no eligible pair, fallback must have a different heading/reason; do not claim "frequently bought together" without evidence.
+
+D. Complementary matching: structured merchant/category compatibility rules (e.g. phone model and case model exact match), explicit approved product pairs, co-purchases as candidate evidence only. Require positive compatibility for categories where physical fit/voltage/model/size matters; unknown compatibility suppresses specific compatibility claims. No speculative bundle discounts or automatic cart additions. For apparel "complete the look", use complementary categories, color/style attributes and merchant rules.
+
+E. Popularity: count distinct eligible orders or distinct permitted view sessions per rolling 7/30 days, not raw clicks. Proposed normalized popularity = min(log1p(count)/log1p(referenceCount),1), referenceCount = max(1, shop's eligible product 95th percentile count); store signal provenance. Trending compares recent 7-day daily rate vs prior 23-day rate with smoothing and minimum recent volume. Best sellers use eligible sales, not views; if no orders, label popular products rather than best sellers. Avoid stale/unavailable products.
+
+F. Recently viewed: latest eligible distinct product views for visitor, exclude current product, expire according to retention and active consent; order by latest view; no need for ML. Never expose another visitor's history.
+
+G. Behaviour profile: take at most recent 100 eligible events from last 30 days; time decay exp(-ln(2)*ageDays/7). Proposed weights: view 1 (max 3/product/day), collection view .5, safe search match 2, add cart 4, remove cart -2 (cart affinity only), verified purchase 5 (category affinity; suppress immediate identical recommendation except replenishable products). Aggregate category/tag/attribute preferences with caps and nonnegative normalization. Use at least two distinct meaningful signals before labeling personalized; otherwise contextual fallback. Search matches catalog via safe tokens, never export raw search text. No customer-profile embeddings in MVP.
+
+H. Cart recommendation: for each current cart product retrieve complementary/FBT candidates, exclude products already in cart, require compatibility where relevant. Combine max pair score with mean coverage across cart items, prioritize useful extras, cap duplicate categories. Upsell alternatives apply on product page; do not replace cart item automatically. Customer chooses.
+
+#### 6.5 Hybrid ranker and constraints
+
+Input: authenticated tenant context, widget configuration/version, placement, current product/cart (bounded), market/locale/currency and optional current consent-bound visitor context. Candidate sources: similar, FBT, complementary, popularity, behaviour, manual.
+
+1. Generate per-source candidates (max 50 each; total bounded 200 proposed).
+2. Apply hard filters: active, published, purchasable in context, merchant excludes, no duplicate/current product, cart exclusions, compatible where needed, price/category constraints, eligible widget/plan. Unknown live market availability -> fail closed or omit pending storefront validation. Exclusion wins over pin/boost. Manual pin never bypasses hard constraints.
+3. Calculate hybrid relevance from scores in [0,1]. Example default product-page automatic widget weights: semantic/catalog similarity .30, complement .20, co-purchase .20, behaviour .20, popularity .10. Redistribute unavailable source weights only across present evidence; missing signal != zero observed relevance. Require a meaningful contextual or behaviour signal to call a result personalized. For FBT-only/similar-only/recently-viewed widgets use their dedicated ranking. Merchant configurable weights bounded and normalized; reject all-zero.
+4. Apply bounded manual boost (0 to .15); clamp to [0,1], sort by score descending then stable product GID ascending. Pins occupy configured eligible slots; no duplicate pins. Apply simple diversity cap (max 2 per non-source category where meaningful; relax only for eligible similar-only widget, configurable).
+5. Return top N (default 4, max 12). If insufficient, use allowed fallback sequence contextual related -> eligible popularity -> empty. Never add irrelevant products solely to fill count. Include fallback type and honest heading.
+6. Generate signed opaque recommendation item reference only for permitted measurement, with tenant/widget/product/generation/expiry and no raw customer identifiers; persist request/items only as justified and consented. Use reason codes, not LLM explanations.
+
+Illustrative example: eligible product with similarity .8, complementary .6, FBT .5, behaviour .7, popularity .4 -> .64 before boost. If behaviour unavailable, weighted remaining sum .50 / .80 = .625. Scores are relative ranking heuristics. Unit tests must verify exact arithmetic; avoid comparing across algorithms as probabilities.
+
+#### 6.6 Serving contract and cache
+
+Internal function recommend(context, widget): returns {requestId?, strategy, algorithmVersion, items:[{productGid, handle, variantGid?, reasonCode, rank, score?, itemRef?}]}. Score is internal/admin diagnostic; not needed on storefront. External API contract is Step 7. No access token, visitor key or private customer data returned. Product rendering uses fresh contextual storefront data; never treat stale DB price as binding.
+
+Cache only contextual candidates initially with key shopId + widgetVersion + algorithmVersion + source/cart digest + market + catalog/rules generation. Proposed TTL 5 minutes; invalidate on catalog, rule, publication, availability and billing changes; recheck eligibility at read. Use in-process cache only for local dev; PostgreSQL precomputed relationships in production; add Redis after measured need. Personalized responses no-store; do not cache by product alone. On timeout, return safe contextual fallback or empty. Use bounded query timeouts; avoid N+1. Use explain analyze and load test before scaling.
+
+#### 6.7 Phase 2/3 optional intelligence
+
+- Product embeddings: build canonical text from title, taxonomy, sanitized description, explicit attributes; never send customer activity or PII. Select embedding provider/model/dimension, cost and data terms via ADR. Use content hash, model version, vector dimension, tenant filter, pgvector cosine similarity, explicit score calibration and re-embedding on changes. Keep current model until backfill validated. Evaluate approximate nearest neighbor recall vs exact scoped search; prevent cross-tenant leakage. No external provider required in MVP.
+- Collaborative filtering: per-shop implicit interaction matrix with consented events, eligible order aggregates, time decay; only if sufficient density. Start item-item co-occurrence, later matrix factorization; no pooling merchant/customer data. Evaluate offline time split and cold-start; handle deletion/retraining. No fabricated predictions.
+- Bundles: first recommend valid sets of 2–4 complementary items; true bundle SKU/discount creation is distinct, requires Shopify-supported mechanisms and explicit merchant/customer action. No automatic optional charges.
+- Visual matching/NL search: separate approved design with image rights, product grounding, output schema, prompt-injection defense and provider privacy. Do not expose customer events to an LLM. Personalized discounts, buy-again, checkout and predictive purchase scoring require separate validation and product approval.
+- Experiments: consent-eligible stable assignment, tenant-specific deterministic hash, explicit control, exposure event, predeclared primary metric and stopping rule; avoid misleading uplift from observational data.
+
+#### 6.8 Verification
+
+Unit fixtures: empty catalog, one product, duplicate tags, missing price, wrong currency, known FBT counts and asymmetry, cancelled/refunded order, incompatible accessories, manual exclusion vs pin, all-zero weights, cold start, no consent, cart duplicates, out of stock, deterministic ordering and fallback labels. Integration: two shops with same GIDs, job retries/rebuild, deletion/invalidation, concurrent catalog updates, market eligibility, API latency. Offline evaluate precision@K/recall@K/NDCG using time-split historical interactions (no future leakage), coverage, diversity and popularity bias; metrics only when sample permits. Launch with safe fallback; improve from measured results, not guaranteed revenue.
+
+References: https://shopify.dev/docs/api/admin-graphql ; https://shopify.dev/docs/api/usage/access-scopes ; https://shopify.dev/docs/apps/launch/protected-customer-data ; https://github.com/pgvector/pgvector . Verify selected API version.
+
+
+---
+
+## Part E — Step 7 storefront and admin
+
+### Step 7 — Storefront widgets, merchant dashboard and API contract
+
+Status: implementation design. Depends on Step 6 ranking and Step 5 privacy/identity. MVP targets Online Store 2.0; checkout extensions, arbitrary cart drawers and legacy themes are not promised.
+
+#### 7.1 Merchant onboarding and screens
+
+Use supported Shopify embedded app template, authenticated admin routes, Polaris components supported by that template, Shopify navigation and contextual save UX. Every server loader/action verifies admin session and shop; never accept arbitrary shop_id. Use offline access for jobs. Keep all screens usable with incomplete sync and no order approval.
+
+| Screen | Components and states |
+|---|---|
+| Home | Setup checklist, sync health, widget activation, last 30-day aggregate metrics, empty/loading/error states |
+| Setup | Connect installation, permissions status, initial catalog sync, explicit tracking enablement, pixel status, plan selection, add block deep link and test |
+| Recommendations | Strategy descriptions, product preview, score/reason diagnostics for catalog-only examples, fallback preview |
+| Widgets | List/create/edit/duplicate/disable, theme placement instructions, preview, version and updated time |
+| Products | Search/paginate catalog, sync status, product relationships, exclude/pin actions |
+| Rules | Manual includes/pins/exclusions, compatibility/category/price/collection filters, boost, priority; validation and conflict preview |
+| Analytics | Date range, widget/strategy breakdown, attribution definition, currency-aware totals, export of aggregate results if approved |
+| Billing | Current Shopify plan/status, entitlements, limits, link to Shopify plan selection; no custom card form |
+| Settings | Tracking/personalization toggles, retention, sync status, timezone, support and privacy info |
+| Support | Setup instructions, troubleshooting, contact and uninstall/data deletion information |
+
+Onboarding states: INSTALLED -> CATALOG_SYNCING -> CATALOG_READY -> WIDGET_CONFIGURED -> merchant enables block in theme -> READY. Track independently: tracking DISABLED/PROVISIONING/ACTIVE/ERROR, order access MISSING/APPROVED, subscription state, block installation not automatically assumed. Show catalog-only recommendations without optional tracking. Setup does not automatically edit theme or opt shoppers into tracking.
+
+#### 7.2 Widget types and placements
+
+| Type | Heading example | MVP placement |
+|---|---|---|
+| AUTOMATIC | You may also like | Product, home (contextual fallback) |
+| SIMILAR | Similar products | Product |
+| RELATED | Related products | Product/collection |
+| FBT | Frequently bought together | Product/cart, only evidence-based |
+| COMPLEMENTARY | Complete the look | Product/cart |
+| RECENTLY_VIEWED | Recently viewed | Product/home, consented |
+| PERSONALIZED | Recommended for you | Home/product, only consented meaningful data |
+| POPULAR | Popular products | Home/collection |
+| BEST_SELLERS | Best sellers | Home/collection, verified order evidence |
+| CART_CROSS_SELL | Add to your order | Cart page |
+| UPSELL | Explore alternatives | Product, never automatic replacement |
+
+Search page recommendations and cart drawers are later compatibility work. Use Theme App Extensions app blocks and optional app embed only when needed. Blocks placed via theme editor, merchant explicitly activates. Avoid theme source edits, Asset API writes and arbitrary DOM injection. App blocks cannot run in checkout; eligible checkout targets require separate extension and plan/approval checks. Shopify Plus is required for checkout information/shipping/payment step UI extension targets under current docs. Thank-you/order-status/post-purchase have distinct eligibility; defer to a separate design.
+
+#### 7.3 Configuration and rules
+
+Proposed schema extensions to recommendation_widgets: public_key unique per shop, version int, name, strategy, placements, heading/fallbackHeading, layout GRID/CAROUSEL, maxItems 2–12 (default 4), columns desktop/mobile, showPrice, showAddToCart, showImage, hideUnavailable (required true for MVP), enabled, style JSON (validated enums/ranges only), fallbackStrategy, timestamps. Avoid arbitrary merchant HTML/CSS/JS. Theme block settings choose widget key and safe presentation overrides; backend configuration owns strategy/rules. Block uses unique section/block IDs, CSS scoped to app wrapper, no global styles.
+
+Rules: type EXCLUDE/PIN/BOOST/CATEGORY_ALLOW/COLLECTION_ALLOW/PRICE_RANGE/COMPATIBILITY; scope shop or widget; validate product GIDs against tenant; priority, enabled, version. Condition/action schema discriminated union, reject unknown fields. Exclusions and safety/availability win; allowed filters intersect; pins by priority and stable ID; cap boosts; preview conflicting rules. Optimistic concurrency (expected version) on edits; invalidate cache; audit sanitized change metadata. Default widgets generated idempotently; do not create duplicates on reinstall.
+
+#### 7.4 API design (logical routes, adapt generated routing)
+
+| Route | Verb | Auth / use |
+|---|---|---|
+| /app | GET | authenticated embedded admin dashboard |
+| /app/widgets | GET/POST | list/create/configure widgets, validate ownership/version |
+| /app/rules | GET/POST | list and edit rules |
+| /app/products | GET | tenant-scoped cursor search |
+| /app/settings | GET/POST | tracking and retention |
+| /app/sync | POST | enqueue bounded resync |
+| /app/analytics | GET | aggregate reports, bounded ranges |
+| /app/billing | GET/POST | authoritative plan status / Shopify plan selection |
+| /api/pixel/events | POST | Step 5 scoped public ingestion |
+| /apps/recommendations/products | GET | authenticated Shopify app proxy, contextual request |
+| /apps/recommendations/widget-events | POST | signed proxy or approved custom pixel event flow |
+| /webhooks/* | POST | verify Shopify webhook authenticity; durable inbox |
+
+Actual app proxy prefix/subpath is configured and may be customized by merchant. Verify signed query via SDK app-proxy authentication; do not trust shop query/body or Origin alone. Never let proxy signature authenticate an arbitrary user-supplied visitor ID. MVP public GET remains contextual; personalization uses a separately verified consent-bound short-lived visitor capability and POST proxy endpoint only after the binding spike passes. A browser identifier is not proof of account identity. If secure visitor context cannot be established within Shopify's supported sandbox/proxy restrictions, disable persistent personalization and recent views or use explicitly approved local-only consented session behaviour; no workaround using fingerprinting or unauthorized cookies.
+
+Request contextual GET parameters: widgetKey (opaque public config identifier), placement (allowlist), productGid?, collectionGid?, market/country/locale hints, bounded cart product identifiers only if needed. Validate all; derive market context using supported platform data; hints are not authoritative. Do not put customer IDs or raw event IDs in query URLs. Cap parameter lengths and request rates. Server loads active shop, plan, widget config, source product scope and rule generation.
+
+Response example (fictional):
+```json
+{
+  "schemaVersion": 1,
+  "strategy": "SIMILAR",
+  "algorithmVersion": "heuristic-v1",
+  "heading": "Similar products",
+  "items": [
+    {"productGid":"gid://shopify/Product/10001","handle":"example-shirt","reasonCode":"CATALOG_SIMILAR","rank":1}
+  ]
+}
+```
+Public response omits internal scores, IDs and tokens except opaque event reference when permitted. Return empty items for disabled/unavailable; 400 invalid, 403 unauthorized, 429 limited, 503 temporary; widget fails gracefully. Use no-store for personalized or event-bearing responses. Contextual candidate caching internal only initially. All mutations use CSRF/auth protections appropriate to generated app, runtime validation, method restriction, sanitized error codes and audit logs. Admin list pagination (default 25 max 100), analytics max 90-day query initially.
+
+#### 7.5 Storefront rendering and cart behavior
+
+1. Generate theme app extension via verified CLI, preserve generated config/UID. Add Liquid block(s) with heading/container, widget key, current product and safe contextual data. Load app JS/CSS only where active; respect theme editor design mode (no analytics or real customer tracking).
+2. Request candidates asynchronously; never block main page rendering. Use AbortController/timeouts and progressive enhancement; no synchronous third-party script.
+3. Fetch/present product details in current storefront market via supported locale-aware storefront mechanism (verify availability and API limits); validate handle/URL origin, publication, prices and selected available variants. Use textContent or safe escaping; no innerHTML from untrusted catalog. Do not expose Admin credentials.
+4. Render accessible cards: localized price, alt text, focus-visible buttons, proper headings, keyboard carousel, previous/next controls, no auto-scroll by default, reduced motion, responsive grid. Lazy images, reserved aspect ratio to avoid CLS. No product if unavailable. Empty hides block or configured benign message, errors do not break theme.
+5. Add to cart only on explicit customer click with valid variant. Use supported locale-aware Shopify Ajax Cart API for Online Store; variant selection for multi-variant products (default link to product if no selection). Handle 422/sold-out, loading and duplicate click protection. Never preselect paid extras or auto-add bundles. Cart drawer refresh is theme-dependent; use documented supported integration or provide cart link rather than brittle global events.
+6. FBT group selection (optional MVP): all items unselected except current product if shopper explicitly selected it, clear prices and variants; explicit "Add selected products" action, handle partial or failed add per actual API response; no discount claim unless Shopify applies it. A recommendation group is not a Shopify bundle SKU.
+7. When allowed, publish namespaced impression and click events via documented customer event API, or verified proxy transport. Impression only once per item/request after proposed >=50% visible for >=1s (IntersectionObserver, fallback only if meaningful), not merely returned by server; click only on intentional action. Dedup with event ID. Don't transmit events without required permissions. Use signed item reference and bounded expiry, no raw customer identifiers. Order attribution Step 8.
+
+#### 7.6 Tests
+
+Two dev stores with different themes, mobile/desktop, supported app block and editor preview, uninstall/removal, inactive/expired plan, no consent, no products, market differences, translated currency, multiple variants, sold-out, cart failures, timeout/offline, keyboard/screen reader, XSS payloads in titles/rules, invalid proxy signature, cross-tenant widget key, anonymous cache isolation. Measure storefront performance before/after; no forced layout or blocking script. Record theme support matrix and screenshots from actual tests, not mocks.
+
+References: https://shopify.dev/docs/apps/build/online-store/theme-app-extensions ; https://shopify.dev/docs/apps/build/online-store/app-proxies ; https://shopify.dev/docs/api/ajax/reference/cart ; https://shopify.dev/docs/api/checkout-ui-extensions/latest ; https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements .
+
+
+---
+
+## Part F — Step 8 analytics and billing
+
+### Step 8 — Analytics, attribution, subscriptions and merchant controls
+
+Status: design, not implemented. Depends on working widgets and verified orders.
+
+#### 8.1 Metrics definitions
+
+Keep event-level dedupe and aggregate at tenant/widget/strategy/date/currency. Store timestamps UTC; report shop timezone, explicit date bounds. Never sum different currencies as if same unit; show separately or approved documented conversion later.
+
+| Metric | Definition |
+|---|---|
+| Impressions | Distinct accepted item exposures meeting visibility rule |
+| Clicks | Distinct accepted recommendation clicks |
+| CTR | Clicks / impressions (show n/a when denominator zero) |
+| Attributed cart additions | Verified eligible widget-associated add-to-cart signals, deduped; client observations labeled as such |
+| Attributed orders | Distinct eligible reconciled Shopify orders with >=1 attributed line |
+| Attributed units | Net eligible attributed line quantity after returns/refunds |
+| Attributed revenue | Net discounted eligible line-item merchandise revenue less refunds, excludes tax/shipping, by currency |
+| Click-to-order rate | Distinct attributed click IDs resulting in >=1 attributed order / eligible distinct click IDs in defined mature cohort |
+| Average order value | Net eligible order revenue / eligible orders; distinguish shop-wide vs attributed orders |
+
+Example: 1,000 impressions, 100 clicks, 5 distinct converted clicks -> CTR 10%, click-to-order 5% (not incremental uplift). Multiple clicks may lead to one order, one click may associate with multiple orders; dedupe conversion cohort. Recent cohorts are incomplete until window matures. Never claim causal lift without controlled experiment.
+
+#### 8.2 Attribution design and limitations
+
+Proposed MVP: last eligible recommendation click for the same product/variant and same consented visitor or securely correlated cart/order context within 7 days; count a line once across all widgets. A view alone does not earn revenue attribution. No cross-device guessing. Use Shopify-supported cart/order correlation only after dev-store spike and privacy review. A signed itemRef proves issued candidate metadata, not purchase or genuine click.
+
+Candidate linkage options (verify actual surface support): explicit opaque attribution marker scoped to tenant/widget/product on customer-initiated cart action, maintained using permitted platform metadata; reconcile against authoritative order lines and signature, do not overwrite merchant properties or leak private IDs into storefront/customer-facing metadata. Alternatively consented first-party visitor correlation only if verifiably bound. Never rely on untrusted checkout_completed alone, undocumented checkout identifiers, or arbitrary customer ID. If reliable linkage is unavailable, show impressions/clicks/cart signals and "revenue attribution unavailable"; do not fabricate revenue or correlate by IP.
+
+Store recommendation request/item/event refs with bounded retention and version. Proposed attribution table: order_line_attributions (shop_id, order_item_id unique per tenant, recommendation_item_id, click_event_id, rule_version, attributed_quantity, net_revenue Decimal, currency, attributed_at, status). Add migrations and tenant FKs. Choose immutable winning click from eligible evidence using time then stable ID tie break, update financial values as order evolves, reverse cancellations and refunds. Reconciliation job processes order changes idempotently. Do not attribute whole order total to one recommended item. Partial refund allocation must use Shopify line-level data when available; if only total known, mark unknown rather than invent allocation. Retain audit provenance per policy; redaction removes or irreversibly aggregates eligible derivatives.
+
+#### 8.3 Aggregation and dashboard
+
+Use analytics_daily as materialized aggregate, not financial authority. Worker recomputes affected shop/time bucket from deduped events and attribution rows; transactionally upsert unique shop/widget/date/currency. Rebuild after corrections, timezone changes or deletion. Use distinct order counts across widgets at total level (not summing widget orders). Store strategy/version as dimension where needed. All chart filters tenant-scoped and bounded. Show sync freshness, attribution window, missing consent/permissions, sample counts, no-data and incomplete-period states. CSV export optional, aggregate only, authenticated, safe spreadsheet escaping. No customer-level exports MVP.
+
+A/B testing Phase 2: stable consented randomized assignments, eligible population, control and variant, exposure logging, predeclared outcome, sample-size/stopping plan, confidence intervals, guardrails, no cross-store pooling. Observational metrics not equivalent to causal uplift.
+
+#### 8.4 Billing and entitlement design
+
+Use Shopify-provided billing. Current Shopify guidance makes Shopify App Pricing (formerly Managed Pricing) default for new public apps when supported. Configure pricing in Shopify's dashboard, not local payment forms. Verify current plan selection, active subscription and lifecycle event APIs (including Partner API if applicable) before coding; do not assume older Billing API webhooks apply to managed pricing. Manual Billing API only if supported exception and documented decision. No off-platform card collection.
+
+Commercial prices not approved. Proposed feature tiers for development fixtures only:
+- Free: limited active widgets, catalog-related/recently-viewed where permitted, basic metrics.
+- Growth: FBT, personalization, rules, more widgets, reports.
+- Pro: advanced AI/experiments later, higher capacity.
+No actual monthly price/trial/usage quota is set; owner must approve before configuring live plans. Use fictional plan handles until verified. Do not charge or create production subscriptions during development.
+
+Entitlement service: resolve tenant, authoritative Shopify subscription state and mapped plan handle; cache briefly (proposed <=5 minutes) and reconcile on supported lifecycle events + periodic check. Store subscriptions table with provider, external ID, plan key, status, verified_at, period end nullable, currency/amount where available. Treat client plan and URL redirect parameters as untrusted. Fail closed for paid features when status unverified, preserve merchant configs and allowed free features; no surprise charge, no deletion on downgrade. Grace policy explicit and approved; trial transitions managed by Shopify. Rate-limit plan changes, no duplicate subscription actions, link to Shopify-hosted plan selection. On uninstall deactivate access and jobs; Shopify billing lifecycle handled through supported platform flow, verify status on reinstall. Do not silently reactivate expired premium widgets.
+
+Enforce feature flags server-side in widget serving, admin actions, job scheduling and limits; UI hides/marks unavailable but not sole enforcement. Define exact caps after pricing decision. Use internal usage counters with atomic increments; cap ingestion independently for security. If usage billing is later adopted, use supported Shopify app pricing events with idempotency and clear merchant disclosure; no guessed charges.
+
+#### 8.5 Tests and acceptance
+
+Duplicate exposure/click/order, invalid references, expired window, multiple widgets, multiple currencies, refund/cancel/partial refund, order without pixel, consent withdrawal/deletion, no linkage, timezone boundary, DST, zero denominator, replayed aggregates, two-shop access, billing sandbox/free/upgrade/downgrade/cancel/frozen/unverified, direct endpoint entitlement bypass, reinstall. Verify merchant plan flow in dev store with supported test methods; no actual charges. Document financial metric definitions in UI and README.
+
+References: https://shopify.dev/docs/apps/launch/billing ; https://shopify.dev/docs/apps/launch/billing/shopify-app-pricing ; https://shopify.dev/docs/apps/launch/protected-customer-data ; https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements .
+
+
+---
+
+## Part G — Step 9 release and operations
+
+### Step 9 — Implementation environment, QA, deployment and public App Store release
+
+Status: proposed implementation/release plan. No app, credentials, hosting or Shopify approval yet.
+
+#### 9.1 Developer setup (T01–T03)
+
+1. Clone repository; create a feature branch; read AGENTS.md, PROJECT_SPEC.md and docs/TASKS.md. Preserve existing docs; do not scaffold into a separate nested project without deciding root layout.
+2. Install Git, supported Node LTS, package manager chosen by official template, Shopify CLI, PostgreSQL and optionally Docker for local database. Check current CLI prerequisites and commands. Confirm developer account, development store and app access; user completes OAuth/browser login and secret entry. Never ask them to paste credentials into chat.
+3. Inspect current CLI help, scaffold official React Router TypeScript template in a temporary sibling directory if existing docs prevent initialization, then merge generated files into repo without overwriting docs or initializing competing Git history. Example command (verify flags/version): npm init @shopify/app@latest; select React Router and TypeScript when offered. Record CLI/template version and commit lockfile. Use generated package scripts; no fabricated scripts.
+4. Configure local .env and .env.example with placeholders only. DATABASE_URL, Shopify API key/secret/app URL, environment and scoped ingest signing configuration; adapt to actual scaffold. .gitignore excludes .env and local secrets, logs, node_modules, build artifacts; allow .env.example. Store production secrets in host secret manager.
+5. Configure PostgreSQL and Prisma provider, preserve Shopify official session model; create tenant/shop/settings migrations in T02. Run generate/migrate dev against disposable/local DB, migrate deploy for reviewed production migrations. Never reset production or push destructive schema. Verify migration SQL, constraints, rollback strategy. Add durable job worker in T03; choose queue via ADR, avoid Redis initially.
+6. Start Shopify app dev using generated script or shopify app dev; install in dev store, verify embedded auth and fresh install. If login unavailable, run local checks and leave manual step pending.
+
+#### 9.2 Engineering quality and CI
+
+Use TypeScript strict, formatter/linter, unit tests and integration tests (choose tool compatible with scaffold, proposed Vitest for units and Playwright for E2E; record ADR/dependency versions). Add CI with frozen lockfile installation, lint, typecheck, unit, disposable PostgreSQL migration + integration tests, build; Shopify extension build using supported CLI. No secrets in fork workflows or fixtures. Dependency audit and secret scanning; review actual vulnerabilities. Require PR reviews and branch protection when enabled; no automatic production deploy until approved.
+
+Test matrix:
+- Auth/install/reinstall/uninstall, invalid/expired admin token, forged webhook/proxy, tenant A/B isolation across every table/route/cache/job.
+- Catalog/order pagination, throttling, partial sync, retries, stale events, cancellations/refunds, market availability.
+- Tracking consent, sandbox network, replay/rate limits, duplicate concurrency, deletion, no raw personal logs.
+- Recommendation deterministic formula, missing signals, cold start, incompatible, merchant rule conflict, fallback reason, real storefront prices.
+- Widget across supported themes/mobile/a11y, network failures, cart variant and add behavior, no auto charges.
+- Analytics arithmetic, attribution no-data, multi-currency, billing lifecycle and entitlement bypass.
+- Retention/backup restore, secret rotation, worker crash recovery, incident runbook, rollback.
+- End-to-end two development stores, realistic synthetic data only. Use actual evidence and mark untested paths.
+
+Proposed performance budgets (not guarantees): 20 events/32 KiB per ingestion batch; p95 API acceptance/recommendation <300ms in defined load scenario; measure page JS weight, LCP/CLS/INP before/after on representative themes, no meaningful regression. Propose 100 shops * 500 visitors/day * 10 events = 500k events/day average ~6/sec, peaks must be tested separately (e.g. 50/sec ingestion and 20/sec recommendation read for a 15-min initial benchmark). Measure actual database/index/backup costs; tune queue and cache after profiling. Monitor p95/p99, errors, queue lag, webhook age, sync freshness, DB connections, storage, billing reconciliation, privacy jobs.
+
+#### 9.3 Production architecture and deployment
+
+Select hosting and monthly budget with owner (not decided). Portable target: HTTPS app process + worker process from same image, managed PostgreSQL private network, connection pool limits, optional Redis later, secret manager, structured logs/metrics, backups. No vendor lock-in necessary. Separate development/staging/production Shopify app configs, DBs and credentials. Use immutable versioned deploys, health/readiness routes that reveal no sensitive information, resource limits and autoscaling where measured. Avoid serverless worker if job lifetime/connection limits incompatible.
+
+Deployment checklist:
+1. Review app scopes, data use, privacy policy, security threat model and ADRs; verify approvals and selected stable API version.
+2. Create staging DB, backup/restore test, apply migrations, start app+worker, install staging app in two test stores, run E2E.
+3. Provision production DB and secrets, HTTPS domain and Shopify app URLs/redirects, verified webhook destinations and network declarations. Configure allowed external endpoints and proxy. No hardcoded dev URLs.
+4. Build release with locked deps, migrate deploy using reviewed backward-compatible expand/contract migrations, deploy app+worker; run smoke checks. Use Shopify CLI app deploy for configuration/extensions per current docs; this does not host the backend. Verify release/version and activation in dev/staging; never deploy extensions assuming code hosting is done.
+5. Enable production capability only after security/privacy/billing/live tests pass and approvals obtained. Roll back app/extension to compatible prior versions if needed; migration rollback via reviewed forward fix or restore under approved incident plan. Never restore deleted data without reapplying erasure.
+6. Use feature flags and limited eligible merchant pilot, monitor errors/latency and support; gradual rollout. Pause ingestion or recommendations safely on incidents while privacy deletion continues. Use contextual fallback or empty UI.
+7. Document runbook: on-call/support owner, alerts, severity, restore RPO/RTO targets (proposed daily backup + PITR if available, RPO <=24h, RTO <=4h subject to measured hosting), secrets rotation, queue dead-letter reprocess, uninstall cleanup, dependency/API-version upgrade cadence.
+
+#### 9.4 Shopify App Store readiness
+
+Use public distribution, supported GraphQL Admin API, official extensions and Shopify billing. Requirements evolve; verify current App Store checklist before submission. No automatic approval claimed.
+
+- Complete app name/branding and support email, accurate listing title/description/screenshots, plan pricing/trial/limits, clear feature availability, privacy policy/terms/support links and data-handling disclosure.
+- Request only required access scopes and protected customer data with documented purpose. Provide mandatory privacy webhook URLs, authenticate requests and demonstrate data request/redact/uninstall handling. Honor data minimization/retention and customer permissions.
+- App install/uninstall/reinstall must work without manual theme edits. Embedded UI coherent and responsive, onboarding clear, theme block instructions, fallback/empty states and no errors. Ensure no broken links or misleading AI, compatibility, conversion or discount claims.
+- Shopify App Pricing configuration/test flow (or approved exception). No off-platform charges. Checkout features not advertised until supported and approved.
+- Provide reviewer instructions with exact reproducible flows on test store, test products/order scenarios, credentials only via Shopify's approved review process, screenshots/video of real working features. Do not use production customer data.
+- Run automated app checks, security/quality requirements, current App Store review requirements and optional Built for Shopify requirements separately. Resolve findings; submit and handle reviewer feedback. No production approval or timeline guaranteed.
+
+Official sources: https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements ; https://shopify.dev/docs/apps/launch/built-for-shopify/requirements ; https://shopify.dev/docs/apps/launch/protected-customer-data ; https://shopify.dev/docs/apps/build/compliance/privacy-law-compliance ; https://shopify.dev/docs/apps/launch/billing/shopify-app-pricing ; https://shopify.dev/docs/apps/build/online-store/theme-app-extensions .
+
+#### 9.5 Definition of MVP release
+
+A merchant can install, see sync progress, configure and activate at least one widget, see eligible recommendations with correct products/variants/prices, optionally enable permitted tracking, see deduplicated metrics, manage rules and plan, and uninstall safely. FBT depends on approved order access and sufficient evidence. Personalization depends on consent and verified transport/identity design. Missing optional capability is disclosed and falls back honestly. No unsupported placement or AI claim. All launch blockers resolved; test results recorded. Deferred features explicitly listed in README/roadmap. Owner authorizes release.
+
+#### 9.6 Decision register / owner handoff
+
+Before T01: developer account/dev store access, choose local tooling; before T03: job queue; before T05/T07: pixel scope and security/transport review; before T10: order access approval; before T12: market/visitor binding and theme compatibility; before T13: attribution correlation and Shopify plan configuration; before T14: hosting, budget, name, prices, privacy policy/support, production credentials and release approval. Document ADRs with context, options, decision, consequences and verification. Do not block unrelated local work on later decisions. Do not invent credentials, approval or commercial prices.
+
+
+---
+
+## Part H — Task roadmap
+
+### Development task tracker — complete MVP roadmap
+
+All implementation tasks are unchecked. Steps 1–9 are now documented; there is no application code. Complete one task at a time, record evidence, and stop before next task unless explicitly authorized. T01–T14 are the MVP path; later phases are optional.
+
+| ID | Task | Dependencies | Acceptance |
+|---|---|---|---|
+| T01 | Scaffold official Shopify React Router TypeScript app; lockfile, env example, scripts, gitignore | None | Build and local setup checks pass, docs preserved, dev-store install verified or explicitly pending |
+| T02 | PostgreSQL, Prisma, official Shopify session storage, shops/settings, tenant boundaries | T01 | Migrations on disposable DB; auth and two-tenant isolation tests |
+| T03 | Durable worker/job inbox, webhook auth, install/uninstall lifecycle, compliance skeleton | T02 | Duplicate-safe retry/leases, verified webhooks, disable/uninstall gates |
+| T04 | Catalog, product variants, collections, publication/availability sync | T03 | Initial + delta + reconciliation, partial sync safe, tests |
+| T05 | Pixel extension and idempotent provisioning | T04 | Supported scopes/privacy settings, dev-store connected state |
+| T06 | Event adapters, validation and consent gate | T05 | Minimal allowlisted fields, no pre-consent tracking, tests |
+| T07 | Ingestion transport, visitor/session IDs, event persistence/dedupe | T06 | Live sandbox transport spike and race/tenant/abuse tests; no unsafe customer linkage |
+| T08 | Tracking controls, privacy request/redaction, retention, operational metrics | T07 | Withdrawal/disable/uninstall/deletion/revocation tested |
+| T09 | Tracking live acceptance | T08 | Two dev stores, network/consent and privacy scenarios pass; evidence |
+| T10 | Order sync and financial reconciliation (permission-gated) | T04,T09 | Approved scope verified or catalog-only fallback explicitly documented; eligible lines, refunds/cancel tested |
+| T11 | Candidate generation, ranking, relationship jobs and fallback | T10 | All Step 6 MVP algorithms unit/integration tested; deterministic, tenant safe, cold-start; no consent -> contextual |
+| T12 | Embedded merchant UI, rules, Theme App Extension, recommendation proxy | T11 | Two themes/stores, market/variant and cart tests, no unsafe identity/price; tracking link spike or contextual fallback |
+| T13 | Analytics, reconciled attribution, Shopify plan entitlements | T12 | Metrics definitions/accuracy, billing test flow; revenue unavailable when linkage not verified |
+| T14 | CI, staging/production readiness, App Store submission preparation | T13 | Release checklist and tests pass, approval/hosting/pricing/launch decisions recorded; user authorizes production actions |
+
+#### Progress checklist
+
+- [ ] T01
+- [ ] T02
+- [ ] T03
+- [ ] T04
+- [ ] T05
+- [ ] T06
+- [ ] T07
+- [ ] T08
+- [ ] T09
+- [ ] T10
+- [ ] T11
+- [ ] T12
+- [ ] T13
+- [ ] T14
+
+#### Optional after MVP
+
+- [ ] P2-01 — Product embeddings + pgvector; provider/model/privacy ADR and offline evaluation
+- [ ] P2-02 — Collaborative filtering and stronger preference profiles; consent, density and deletion tests
+- [ ] P2-03 — Advanced bundles, A/B testing and attribution improvements
+- [ ] P3-01 — Visual/semantic search and predictive models (new design/review)
+- [ ] P3-02 — Eligible checkout/thank-you extensions and approved discounts (new design/review)
+
+#### Work breakdown and required documents
+
+T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. T05–T09: STEP_05_CUSTOMER_TRACKING.md. T10–T11: STEP_06_RECOMMENDATION_ENGINE.md. T12: STEP_07_STOREFRONT_AND_ADMIN.md. T13: STEP_08_ANALYTICS_AND_BILLING.md. T14: STEP_09_RELEASE_AND_OPERATIONS.md. PROJECT_SPEC.md is a consolidated snapshot for reading offline; modular documents are authoritative for editing. Regenerate master snapshot after meaningful doc updates; do not manually maintain two conflicting specs.
+
+#### Task evidence template
+
+Task ID, status (pending/in progress/blocked/done), date, commit, changed files, decisions, migration impact, commands run, test results, live/manual evidence, unresolved risks, next task. Mark done only when acceptance verified; no credentials/dev-store access -> document exactly what remains pending. Do not skip blocked prerequisites without explicit reviewed alternative.
+
+#### First prompt
+
+Read AGENTS.md, PROJECT_SPEC.md and docs/TASKS.md. Implement T01 only. Use current official Shopify template and preserve docs. Verify actual available checks and identify missing user setup. Stop before T02. Do not mark untested work complete.
+
+
+---
+
+## Part I — Agent instructions
+
+### Instructions for coding agents
+
+#### Mission and current state
+
+Build a public, multi-tenant Shopify product recommendation app in small, verified increments. This repository currently contains design documents only. Do not assume any feature is implemented.
+
+#### Required reading order
+
+- README.md and docs/TASKS.md.
+- PROJECT_SPEC.md (consolidated full specification); read relevant sections, not necessarily the entire snapshot for every task.
+- docs/ARCHITECTURE.md and the relevant Step 5–9 modular document before implementation; shopify-ai-recommendation-app.md is the original Steps 1–4 baseline.
+- Modular docs are editable source of truth; later step-specific requirements supersede historical baseline. Regenerate PROJECT_SPEC.md after meaningful specification edits.
+
+If requirements conflict, identify the conflict. Prefer the latest approved implementation document over the historical baseline for implementation details. Never silently change the product scope. Record material decisions in docs/decisions/NNNN-short-name.md.
+
+#### Workflow
+
+1. Inspect repository status, existing files, package scripts, lockfile, and current task.
+2. Select only the requested task, or first unchecked task whose dependencies are complete. Summarize plan and intended file changes.
+3. Verify Shopify API names, permissions and template conventions against official documentation and installed SDK types. Do not invent APIs. Pin a supported stable API version.
+4. Implement the smallest complete vertical slice. Preserve existing scaffold and user changes. Do not generate unrelated features, rewrite the stack, or restructure working code.
+5. Add unit and integration tests for the change. Run actual available checks; report commands, pass/fail/blocked status, and remaining risks. Do not fabricate results.
+6. Update docs/TASKS.md only after acceptance criteria pass; mark blocked items explicitly. Document migrations and setup changes.
+7. Present a short change summary, test results, and next task. Commit only when asked or explicitly authorized; never force-push or deploy without approval.
+
+#### Coding conventions
+
+- TypeScript strict mode; use the generated React Router template and its supported Shopify admin UI components.
+- Keep routes thin; validate input at the boundary; place domain logic in services and queries in repositories.
+- Mark server-only modules with .server.ts or the scaffold's equivalent. Never import Prisma, secrets or Admin API clients into browser or extension bundles.
+- Use runtime schemas (e.g. Zod, after dependency approval) and inferred types. Avoid unchecked casts and any.
+- Prisma migrations are versioned and reviewed. Never reset a shared database or use destructive migrations without explicit approval.
+- Use Decimal for money, UTC timestamps, Shopify GIDs as strings. Do not guess IDs from variant/product relationships.
+- Use structured error codes, sanitized logs, bounded retries, and idempotent jobs.
+- Use test fixtures containing fictional IDs and products only. Never commit .env, merchant tokens, customer records or raw telemetry.
+
+#### Non-negotiable tenant isolation and privacy
+
+- All store-owned records have shop_id; tenant context comes from authenticated Shopify admin/webhook/app proxy requests, never arbitrary body or query input.
+- A browser event is an untrusted observation. A public pixel installation identifier or signed capability is not proof of shopper identity or genuine activity. Limit it to write-only telemetry for one tenant and protect against abuse; never let it authorize reads or purchases.
+- Scope every database operation to the verified tenant; enforce composite uniqueness and foreign keys. Test cross-tenant attacks.
+- Verify Shopify webhook signatures using official authentication helpers before parsing or processing; use duplicate-safe inbox processing.
+- Gate tracking by merchant settings and actual Shopify privacy permissions. No tracking before permission, no fingerprinting, no raw personal data in analytics. Do not use a client-provided customer ID as identity proof.
+- Implement uninstall and mandatory data request/redaction workflows before production. Ensure cache invalidation and retention cleanup.
+- Use app proxy authentication for storefront reads; Shopify session tokens for admin requests. Check Shopify network declarations and security review requirements.
+- Order data and revenue are authoritative only after verified Shopify server-side reconciliation.
+
+#### Architecture rules
+
+- Preserve modular monolith; no microservices, Redis, vector DB or external model calls until task requires them.
+- PostgreSQL is source of truth. Background jobs are durable, bounded, idempotent, tenant-scoped.
+- Recommendations degrade to contextual or catalog-only results when history or consent is unavailable.
+- Do not expose personalized responses through shared public caches.
+- Never send customer activity or personal data to an AI provider without an explicitly approved design and appropriate permissions.
+
+#### Additional implementation guardrails
+
+- T01–T14 are sequential; do not implement deferred Phase 2/3 features during MVP. No production billing, hosting, app submission or deployment without owner approval. Use current Shopify App Pricing when supported; do not invent commercial prices.
+- Product ranking scores are heuristic relevance, not purchase probabilities. Never claim FBT, compatibility, personalization, discounts or attributed revenue without qualifying evidence. No automatic optional cart additions.
+- Storefront market availability, variant and live price must be checked using supported Shopify context. No checkout theme blocks; separate eligible extensions are future scope.
+- Record actual implementation evidence and blockers in docs/TASKS.md. Keep master snapshot synchronized after documentation changes. If a later decision is not yet approved, use an explicitly labeled dev-only placeholder or defer that capability.
+
+#### Definition of done
+
+Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.
+
