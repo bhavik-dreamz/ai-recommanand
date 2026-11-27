@@ -1,6 +1,6 @@
 # Shopify AI Product Recommendation App — Complete Development Specification
 
-**Version:** 1.2 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
+**Version:** 1.3 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
 
 This consolidated Markdown contains all requirements, logical schema, recommendation algorithms, implementation contracts, privacy controls, release plan and coding-agent instructions. Modular sources in docs/ and the original baseline remain editable sources of truth. Later step-specific decisions supersede earlier historical proposals. All defaults are proposed, not production commitments. Commercial pricing, hosting, protected-data approval and live transport/identity/attribution validation remain open. Start with T01 only.
 
@@ -18,6 +18,7 @@ This consolidated Markdown contains all requirements, logical schema, recommenda
 - Part G — Step 9 release and operations
 - Part H — Task roadmap
 - Part I — Agent instructions
+- Part J — Merchant documentation and Help Center standard
 
 ## Part A — Original scope, architecture and logical database (Steps 1–4)
 
@@ -445,6 +446,9 @@ Adapt generated files rather than replacing the Shopify scaffold. Names below ar
     STEP_08_ANALYTICS_AND_BILLING.md
     SUBSCRIPTION_PLANS.md
     ADMIN_UI_AND_SETTINGS.md
+    DOCUMENTATION_STANDARD.md
+    merchant/                      # store owner guides, planned until verified
+    templates/                     # new module guide template
     AI_PROVIDER_AND_COSTS.md
     STEP_09_RELEASE_AND_OPERATIONS.md
     TASKS.md
@@ -552,6 +556,10 @@ Use typed Free/Pro/Pro Max feature and usage policy from SUBSCRIPTION_PLANS.md. 
 #### Admin and AI boundaries
 
 ADMIN_UI_AND_SETTINGS.md defines compact navigation, wizard forms, server-driven feature state, reports and validated settings. Optional Explore Our Apps is hidden by default pending platform review. AI_PROVIDER_AND_COSTS.md defines local-only MVP, optional managed provider adapter later, secret manager, catalog-only inputs and cost budgets. Do not require provider credentials for the local app or accept BYOK in MVP.
+
+#### Help and diagnostics boundary
+
+Repository-owned merchant Markdown, typed guide manifest, authenticated help route with safe rendering/search and contextual setting links. Publish only verified released articles; never expose raw diagnostics. Read-only widget health and app health use existing tenant-scoped services; do not create shopper events or mutate theme/cart. See DOCUMENTATION_STANDARD.md.
 
 #### 7. References
 
@@ -1085,6 +1093,10 @@ Owner wants a page to list their other products/projects. No app names or listin
 
 If permitted, show opt-in directory under Settings/Help (or link to developer's approved external portfolio if allowed). Each verified listing entry has name, icon (owned rights), short factual description, category, actual approved Shopify App Store listing URL, published status and display order. Use deployment-owned allowlist (not merchant-editable HTML/URL); validate https apps.shopify.com host and approved paths, no referral identifiers/customer data, no automatic install, no deceptive ranking or fake reviews. Cards have explicit "View app listing" link only; merchant chooses to leave/open listing. No embedded cross-app login, store data sharing, automatic install, external purchase or unrelated service promotion. If directory disallowed, omit entirely and use approved separate developer marketing surfaces outside app. Optional promotion banners dismissible permanently for same/similar content. No promotions shown to shoppers.
 
+#### 8.1 Merchant help and health diagnostics
+
+Implement Help & Support > searchable Help Center, contextual Learn more links beside settings, and read-only Widget Health Check plus App Health summary per DOCUMENTATION_STANDARD.md. Guides in docs/merchant remain planned until verified. Check widget configuration, catalog, eligibility, plan/quota, fallback and placement only where verifiable; return unknown when not detectable. No test telemetry or storefront mutation. Keep required privacy/support help available on all plans. Support references are opaque and sanitized; no raw customer data or secrets. Every new module or setting requires updated merchant guide and help mapping in the same change.
+
 #### 9. Admin acceptance checklist
 
 - Every logical page has real loading/empty/error states, mobile and keyboard navigation, tenant verification.
@@ -1405,6 +1417,8 @@ Deployment checklist:
 
 #### 9.4 Shopify App Store readiness
 
+Merchant documentation release gate: follow DOCUMENTATION_STANDARD.md; verify actual store-owner setup, every exposed setting, plan gates, troubleshooting and disable/undo steps. Publish only verified released help, ensure contextual links and search work, add real release notes and safe support workflow. No fabricated screenshots or instructions.
+
 Review ADMIN_UI_AND_SETTINGS.md for premium gates and optional app directory. Keep cross-promotion disabled pending explicit placement/policy review; never promote via storefront/checkout/admin extensions, Sidekick or other-app listing content. Verify standard attribution policy and required merchant access to collected data for every plan. External AI is not required at launch; follow AI_PROVIDER_AND_COSTS.md before any later activation.
 
 Use public distribution, supported GraphQL Admin API, official extensions and Shopify billing. Requirements evolve; verify current App Store checklist before submission. No automatic approval claimed.
@@ -1484,9 +1498,13 @@ T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. 
 
 T12: all primary and secondary pages, complete setting inventory and setup/builder flows; disabled premium fields, hidden ineligible features, no external API key required, cross-tenant and accessible UI tests. T13: report filters, chart/tabular fallback, currency and freshness, mandatory data access on all plans, verified attribution or unavailable, quota and upgrade/downgrade tests. T14: current Shopify review for attribution, promotions and optional Explore Our Apps; keep directory disabled unless approved and owner supplies actual listings. P2-01: explicit budget, secret manager, catalog-only data policy, local fallback, no live calls before authorization. BYOK remains deferred.
 
+#### Merchant documentation acceptance (every task)
+
+Follow DOCUMENTATION_STANDARD.md. Every merchant-facing change updates the relevant docs/merchant guide, settings defaults/ranges and help mapping in the same PR; verify actual instructions and record guide paths/status. No task complete with missing/inaccurate required help. No user-facing change -> record reason N/A. T01 add docs link/coverage check foundation as compatible; T12 searchable Help Center, contextual help, widget health checker and app health summary; T13 verify billing/report articles and plan/limit defaults; T14 publication review, troubleshooting/support reference and release notes. No feature availability claims before verified release.
+
 #### Task evidence template
 
-Task ID, status (pending/in progress/blocked/done), date, commit, changed files, decisions, migration impact, commands run, test results, live/manual evidence, unresolved risks, next task. Mark done only when acceptance verified; no credentials/dev-store access -> document exactly what remains pending. Do not skip blocked prerequisites without explicit reviewed alternative.
+Task ID, status (pending/in progress/blocked/done), date, commit, changed files, decisions, migration impact, merchant guide paths/verification or justified N/A, commands run, test results, live/manual evidence, unresolved risks, next task. Mark done only when acceptance verified; no credentials/dev-store access -> document exactly what remains pending. Do not skip blocked prerequisites without explicit reviewed alternative.
 
 #### First prompt
 
@@ -1563,7 +1581,83 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 - Read docs/ADMIN_UI_AND_SETTINGS.md before merchant UI work; use shared four-state feature gate, disabled premium controls, hidden unreleased/ineligible features, resumable setup and widget builder, accessible reports and validated settings. Required data access/privacy never paywalled. Keep optional Explore Our Apps hidden until policy review and verified owner-provided listings.
 - Read docs/AI_PROVIDER_AND_COSTS.md before AI work. MVP local algorithms must run without OpenAI API key/network. Managed API is Phase 2 only with server-side developer key, approved budget and catalog-only data; no merchant BYOK in MVP, no personal data to provider, no unapproved API calls.
 
+#### Mandatory merchant documentation
+
+- Read docs/DOCUMENTATION_STANDARD.md and docs/merchant/README.md before implementing or changing any merchant-facing module, setting, report, rule, widget, plan or integration.
+- In the same change, update the affected merchant guide with actual menu path, prerequisites, plan, settings labels/defaults/ranges, step-by-step setup, save/verify, disable/undo and troubleshooting. Add stable contextual help IDs and update coverage registry. Use docs/templates/MODULE_GUIDE_TEMPLATE.md for new modules.
+- Verify the guide against actual UI and settings schema; record real evidence and status. Never publish planned or unverified instructions as available. Update release notes only for verified releases, and task evidence with guide paths/checks. If no merchant-facing change, state why documentation is not applicable.
+- Missing or inaccurate merchant help is a task completion blocker. Keep privacy/data access help available on every plan. No fake screenshots, secrets or customer data in docs. Build help search, contextual links and read-only health diagnostics as scoped in T12–T14.
+
 #### Definition of done
 
 Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.
 
+---
+
+## Part J — Merchant documentation and Help Center standard
+
+### Documentation standard and in-app Help Center contract
+
+Mandatory for all coding agents and every merchant-facing module, setting, plan, integration, report, widget or behavior change. Applies from T01 onward. This is an implementation requirement, not merely optional writing.
+
+#### 1. Documentation as definition of done
+
+For each task:
+1. Before code: identify affected merchant guide(s), settings/plan fields, help anchors, prerequisites, actual behavior and expected acceptance. Start from docs/merchant and module template.
+2. During code: keep technical source docs, schema/defaults, merchant guide, contextual help links, support/error guidance and feature flags aligned in same change. If adding a new setting, add its label, default, range/options, plan, dependencies, effect, save/validation, disable/undo and failure mode to the guide. Include explicit setup steps and expected outcome.
+3. After code: run checks and follow the guide on a dev store or test fixture where possible; compare actual UI label, navigation, default and allowed values against runtime configuration. Record real verification and screenshots where useful (redacted, alt text, no secrets/PII). Do not fabricate verification, dates, screenshots or example metrics.
+4. Update merchant help index/registry and release notes if user-visible. Update docs/TASKS.md evidence including changed guide paths and checks. Update technical modular sources and regenerate PROJECT_SPEC.md when requirements change; merchant manuals remain separately linked to avoid duplicate drift.
+5. Task cannot be marked done if its required merchant instructions are missing or incorrect. If no user-facing change, write "merchant docs: not applicable" with reason. If live verification unavailable, label guide implemented-unverified and leave appropriate acceptance open. Publish only verified released features; implementation and publication are separate statuses.
+
+Use stable guide ID and headings/anchors, English initially; localizable short help text and actual translated values when translations are added. Write for nontechnical store owners, no code unless necessary. Technical architecture/API details go in developer docs; never publish secrets or private implementation diagnostics. Use Markdown template at templates/MODULE_GUIDE_TEMPLATE.md.
+
+#### 2. Help center in Shopify admin
+
+Logical route /app/support/help and per-guide route /app/support/help/:slug, using existing authenticated admin framework and supported UI. Under Help & Support navigation. All plans; no upsell needed to read help or privacy instructions. Include:
+- Search by title, keywords, setting label and error code; browse setup, widgets, recommendations, rules, privacy, reports, billing and troubleshooting.
+- Contextual "Learn more" beside form section/setting and error/help link that opens relevant article/anchor while preserving unsaved changes when supported.
+- Guide shows required plan/prerequisites and actual verified version; locked released features may have explanatory help and intentional plan comparison, never automatic purchase.
+- Published guides only for installed eligible release; hide unreleased/unsupported guides from live search, do not expose draft content as working. General privacy/support help always available when needed. Local dev preview can explicitly show drafts.
+- Search/index build from repository-owned Markdown + typed metadata, static/bundled or server-rendered safe subset. No arbitrary runtime merchant HTML/JS, no unsafe markdown links, no untrusted remote content. Sanitize rendered markup, allow approved external URLs, prevent path traversal; guide access via allowlisted IDs. No admin credentials or cross-shop state in help. Public help site optional later; no external account required.
+- Use semantic headings, accessible search and keyboard navigation, mobile layout, useful no-results state, feedback ("Was this helpful?") optional future with minimal aggregate data, no raw customer tracking.
+- Help is distinct from optional Explore Our Apps directory; cross-promotion remains disabled until reviewed.
+
+#### 3. Guide coverage registry
+
+Maintain this table or a machine-readable equivalent once application code is scaffolded. Actual page route/setting registry must be derived or checked against runtime schemas. Each setting has stable field ID + guide ID/anchor; actual UI label/default/plan/range should match typed configuration. All below planned.
+
+| Module / setting group | Guide path | Task | Help anchor / status |
+|---|---|---|---|
+| Install, onboarding, theme activation | merchant/GETTING_STARTED.md | T01,T12 | Install / first widget; planned |
+| Catalog and sync controls | merchant/GETTING_STARTED.md; merchant/SETTINGS_AND_REPORTS.md | T04 | Catalog and order sync; planned |
+| Tracking, consent, privacy, retention | merchant/SETTINGS_AND_REPORTS.md | T05–T09 | Tracking and privacy; planned |
+| Orders and access readiness | merchant/SETTINGS_AND_REPORTS.md | T10 | Catalog and order synchronization; planned |
+| Algorithms, combinations, rules | merchant/WIDGETS_AND_RECOMMENDATIONS.md | T11–T12 | Choose recommendation strategy; planned |
+| Widget builder, appearance, placement | merchant/WIDGETS_AND_RECOMMENDATIONS.md | T12 | Widget design settings; planned |
+| AI settings, personalization | merchant/SETTINGS_AND_REPORTS.md | T11–T12 | AI, personalization and combinations; planned |
+| General, defaults, notifications, integrations | merchant/SETTINGS_AND_REPORTS.md | T12 | General settings / relevant sections; planned |
+| Widget health, support and troubleshooting | merchant/TROUBLESHOOTING.md | T12–T14 | Run Widget Health Check; planned |
+| Analytics, report filters and exports | merchant/SETTINGS_AND_REPORTS.md | T13 | Reports and analytics; planned |
+| Billing, entitlements, quotas | merchant/SETTINGS_AND_REPORTS.md | T13 | Subscription and usage; planned |
+| Release, known issues, changelog | merchant/CHANGELOG.md | Every release | Release notes; planned |
+
+New module requires a new guide or explicit section and mapping; do not rely on a generic FAQ. Keep actual anchors stable or migrate links. T01 adds basic documentation checks if compatible with scaffold. T12 builds help UI and typed manifest; T13 verifies report and billing help; T14 checks publication completeness before release.
+
+#### 4. Automated and manual checks
+
+- CI: Markdown links and known guide/anchor IDs resolve; no duplicate guide IDs; manifest publication state valid; published guides require verification evidence; check setting registry IDs covered by guide mappings as application schemas emerge.
+- Unit/integration: Help route rejects path traversal/unknown IDs and unsafe links; draft/hidden feature docs excluded from production index; locked features show correct plans; no secrets or raw merchant/shopper data in help; context links resolve.
+- Manual: follow merchant setup/configure/save/undo flow on supported dev store, verify labels, actual defaults, validation and plan behavior. Real screenshots only if safe. Ensure guidance for missing data/consent, unsupported placements and quota; no instructions to bypass rules.
+- Release: compare change diff to settings schema/plan catalog, update help/release notes in same PR, owner/reviewer verifies sensitive policies, support coverage and known limitations. No complete documentation claim when app is still planning-only.
+
+#### 5. New improvements added to MVP scope (bounded)
+
+A. Contextual settings help and searchable Help Center: T12/T14.
+B. Read-only widget health check and setup diagnostics: T12. Checks eligible context, configuration, catalog/plan/fallback and placement when verifiable. Never fabricates detection, sends shopper events or mutates cart/theme. Provide safe actionable reason codes and link to relevant guide.
+C. App health summary and sanitized support reference: T12–T14. Tenant-safe status from existing jobs/entitlements; no new shopper tracking; no raw logs exposed. Support reference access restricted to approved operators with retention.
+D. Merchant release notes and settings coverage checks: each task / T14. No new external AI dependency.
+E. Optional future feedback, multilingual help and guided tours after MVP if justified; no forced tours, no unapproved tracking.
+
+No change to core product algorithms, pricing, Shopify approval requirements or external provider defaults. Guides and improvements are design only; implementation tasks remain unchecked.
+
+Merchant guide index: [docs/merchant/README.md](docs/merchant/README.md). Individual store-owner manuals remain canonical in that folder; all are planned drafts until their feature is verified. Template: [docs/templates/MODULE_GUIDE_TEMPLATE.md](docs/templates/MODULE_GUIDE_TEMPLATE.md).

@@ -65,6 +65,13 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 - Read docs/ADMIN_UI_AND_SETTINGS.md before merchant UI work; use shared four-state feature gate, disabled premium controls, hidden unreleased/ineligible features, resumable setup and widget builder, accessible reports and validated settings. Required data access/privacy never paywalled. Keep optional Explore Our Apps hidden until policy review and verified owner-provided listings.
 - Read docs/AI_PROVIDER_AND_COSTS.md before AI work. MVP local algorithms must run without OpenAI API key/network. Managed API is Phase 2 only with server-side developer key, approved budget and catalog-only data; no merchant BYOK in MVP, no personal data to provider, no unapproved API calls.
 
+## Mandatory merchant documentation
+
+- Read docs/DOCUMENTATION_STANDARD.md and docs/merchant/README.md before implementing or changing any merchant-facing module, setting, report, rule, widget, plan or integration.
+- In the same change, update the affected merchant guide with actual menu path, prerequisites, plan, settings labels/defaults/ranges, step-by-step setup, save/verify, disable/undo and troubleshooting. Add stable contextual help IDs and update coverage registry. Use docs/templates/MODULE_GUIDE_TEMPLATE.md for new modules.
+- Verify the guide against actual UI and settings schema; record real evidence and status. Never publish planned or unverified instructions as available. Update release notes only for verified releases, and task evidence with guide paths/checks. If no merchant-facing change, state why documentation is not applicable.
+- Missing or inaccurate merchant help is a task completion blocker. Keep privacy/data access help available on every plan. No fake screenshots, secrets or customer data in docs. Build help search, contextual links and read-only health diagnostics as scoped in T12–T14.
+
 ## Definition of done
 
 Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.

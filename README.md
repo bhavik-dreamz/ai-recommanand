@@ -11,6 +11,11 @@ Public multi-tenant Shopify app for product discovery, personalized recommendati
 - [CLAUDE.md](CLAUDE.md) — Claude Code entry point.
 - [docs/TASKS.md](docs/TASKS.md) — sequential build roadmap and acceptance criteria.
 
+## Merchant Help Center
+
+- [Store owner manual and guide index](docs/merchant/README.md) — step-by-step setup, widget settings, privacy, reports, billing and troubleshooting (planned drafts until verified).
+- [Mandatory documentation standard](docs/DOCUMENTATION_STANDARD.md) — every merchant-facing code change must update its guide, settings reference and contextual help.
+
 ## Modular sources
 
 - [Original Steps 1–4](shopify-ai-recommendation-app.md) (historical baseline)

@@ -52,9 +52,13 @@ T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. 
 
 T12: all primary and secondary pages, complete setting inventory and setup/builder flows; disabled premium fields, hidden ineligible features, no external API key required, cross-tenant and accessible UI tests. T13: report filters, chart/tabular fallback, currency and freshness, mandatory data access on all plans, verified attribution or unavailable, quota and upgrade/downgrade tests. T14: current Shopify review for attribution, promotions and optional Explore Our Apps; keep directory disabled unless approved and owner supplies actual listings. P2-01: explicit budget, secret manager, catalog-only data policy, local fallback, no live calls before authorization. BYOK remains deferred.
 
+## Merchant documentation acceptance (every task)
+
+Follow DOCUMENTATION_STANDARD.md. Every merchant-facing change updates the relevant docs/merchant guide, settings defaults/ranges and help mapping in the same PR; verify actual instructions and record guide paths/status. No task complete with missing/inaccurate required help. No user-facing change -> record reason N/A. T01 add docs link/coverage check foundation as compatible; T12 searchable Help Center, contextual help, widget health checker and app health summary; T13 verify billing/report articles and plan/limit defaults; T14 publication review, troubleshooting/support reference and release notes. No feature availability claims before verified release.
+
 ## Task evidence template
 
-Task ID, status (pending/in progress/blocked/done), date, commit, changed files, decisions, migration impact, commands run, test results, live/manual evidence, unresolved risks, next task. Mark done only when acceptance verified; no credentials/dev-store access -> document exactly what remains pending. Do not skip blocked prerequisites without explicit reviewed alternative.
+Task ID, status (pending/in progress/blocked/done), date, commit, changed files, decisions, migration impact, merchant guide paths/verification or justified N/A, commands run, test results, live/manual evidence, unresolved risks, next task. Mark done only when acceptance verified; no credentials/dev-store access -> document exactly what remains pending. Do not skip blocked prerequisites without explicit reviewed alternative.
 
 ## First prompt
 

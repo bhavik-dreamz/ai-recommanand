@@ -53,6 +53,9 @@ Adapt generated files rather than replacing the Shopify scaffold. Names below ar
     STEP_08_ANALYTICS_AND_BILLING.md
     SUBSCRIPTION_PLANS.md
     ADMIN_UI_AND_SETTINGS.md
+    DOCUMENTATION_STANDARD.md
+    merchant/                      # store owner guides, planned until verified
+    templates/                     # new module guide template
     AI_PROVIDER_AND_COSTS.md
     STEP_09_RELEASE_AND_OPERATIONS.md
     TASKS.md
@@ -160,6 +163,10 @@ Use typed Free/Pro/Pro Max feature and usage policy from SUBSCRIPTION_PLANS.md. 
 ## Admin and AI boundaries
 
 ADMIN_UI_AND_SETTINGS.md defines compact navigation, wizard forms, server-driven feature state, reports and validated settings. Optional Explore Our Apps is hidden by default pending platform review. AI_PROVIDER_AND_COSTS.md defines local-only MVP, optional managed provider adapter later, secret manager, catalog-only inputs and cost budgets. Do not require provider credentials for the local app or accept BYOK in MVP.
+
+## Help and diagnostics boundary
+
+Repository-owned merchant Markdown, typed guide manifest, authenticated help route with safe rendering/search and contextual setting links. Publish only verified released articles; never expose raw diagnostics. Read-only widget health and app health use existing tenant-scoped services; do not create shopper events or mutate theme/cart. See DOCUMENTATION_STANDARD.md.
 
 ## 7. References
 

@@ -114,6 +114,10 @@ Owner wants a page to list their other products/projects. No app names or listin
 
 If permitted, show opt-in directory under Settings/Help (or link to developer's approved external portfolio if allowed). Each verified listing entry has name, icon (owned rights), short factual description, category, actual approved Shopify App Store listing URL, published status and display order. Use deployment-owned allowlist (not merchant-editable HTML/URL); validate https apps.shopify.com host and approved paths, no referral identifiers/customer data, no automatic install, no deceptive ranking or fake reviews. Cards have explicit "View app listing" link only; merchant chooses to leave/open listing. No embedded cross-app login, store data sharing, automatic install, external purchase or unrelated service promotion. If directory disallowed, omit entirely and use approved separate developer marketing surfaces outside app. Optional promotion banners dismissible permanently for same/similar content. No promotions shown to shoppers.
 
+## 8.1 Merchant help and health diagnostics
+
+Implement Help & Support > searchable Help Center, contextual Learn more links beside settings, and read-only Widget Health Check plus App Health summary per DOCUMENTATION_STANDARD.md. Guides in docs/merchant remain planned until verified. Check widget configuration, catalog, eligibility, plan/quota, fallback and placement only where verifiable; return unknown when not detectable. No test telemetry or storefront mutation. Keep required privacy/support help available on all plans. Support references are opaque and sanitized; no raw customer data or secrets. Every new module or setting requires updated merchant guide and help mapping in the same change.
+
 ## 9. Admin acceptance checklist
 
 - Every logical page has real loading/empty/error states, mobile and keyboard navigation, tenant verification.
