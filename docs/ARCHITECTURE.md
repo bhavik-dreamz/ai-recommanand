@@ -53,6 +53,7 @@ Adapt generated files rather than replacing the Shopify scaffold. Names below ar
     STEP_08_ANALYTICS_AND_BILLING.md
     SUBSCRIPTION_PLANS.md
     ADMIN_UI_AND_SETTINGS.md
+    ADMIN_SEARCH_AND_DISCOVERY.md
     DOCUMENTATION_STANDARD.md
     merchant/                      # store owner guides, planned until verified
     templates/                     # new module guide template
@@ -167,6 +168,10 @@ ADMIN_UI_AND_SETTINGS.md defines compact navigation, wizard forms, server-driven
 ## Help and diagnostics boundary
 
 Repository-owned merchant Markdown, typed guide manifest, authenticated help route with safe rendering/search and contextual setting links. Publish only verified released articles; never expose raw diagnostics. Read-only widget health and app health use existing tenant-scoped services; do not create shopper events or mutate theme/cart. See DOCUMENTATION_STANDARD.md.
+
+## App search boundary
+
+Typed allowlisted setting/route/help registry, local deterministic ranking, authenticated tenant-scoped widget search endpoint; no raw query logs or customer data. Use supported embedded navigation with field anchors and feature-state filtering. Search is read-only; no external provider required. See ADMIN_SEARCH_AND_DISCOVERY.md.
 
 ## 7. References
 

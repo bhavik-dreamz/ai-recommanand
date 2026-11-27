@@ -1,6 +1,6 @@
 # Shopify AI Product Recommendation App — Complete Development Specification
 
-**Version:** 1.3 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
+**Version:** 1.4 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
 
 This consolidated Markdown contains all requirements, logical schema, recommendation algorithms, implementation contracts, privacy controls, release plan and coding-agent instructions. Modular sources in docs/ and the original baseline remain editable sources of truth. Later step-specific decisions supersede earlier historical proposals. All defaults are proposed, not production commitments. Commercial pricing, hosting, protected-data approval and live transport/identity/attribution validation remain open. Start with T01 only.
 
@@ -19,6 +19,7 @@ This consolidated Markdown contains all requirements, logical schema, recommenda
 - Part H — Task roadmap
 - Part I — Agent instructions
 - Part J — Merchant documentation and Help Center standard
+- Part K — App-wide settings search and feature discovery
 
 ## Part A — Original scope, architecture and logical database (Steps 1–4)
 
@@ -446,6 +447,7 @@ Adapt generated files rather than replacing the Shopify scaffold. Names below ar
     STEP_08_ANALYTICS_AND_BILLING.md
     SUBSCRIPTION_PLANS.md
     ADMIN_UI_AND_SETTINGS.md
+    ADMIN_SEARCH_AND_DISCOVERY.md
     DOCUMENTATION_STANDARD.md
     merchant/                      # store owner guides, planned until verified
     templates/                     # new module guide template
@@ -560,6 +562,10 @@ ADMIN_UI_AND_SETTINGS.md defines compact navigation, wizard forms, server-driven
 #### Help and diagnostics boundary
 
 Repository-owned merchant Markdown, typed guide manifest, authenticated help route with safe rendering/search and contextual setting links. Publish only verified released articles; never expose raw diagnostics. Read-only widget health and app health use existing tenant-scoped services; do not create shopper events or mutate theme/cart. See DOCUMENTATION_STANDARD.md.
+
+#### App search boundary
+
+Typed allowlisted setting/route/help registry, local deterministic ranking, authenticated tenant-scoped widget search endpoint; no raw query logs or customer data. Use supported embedded navigation with field anchors and feature-state filtering. Search is read-only; no external provider required. See ADMIN_SEARCH_AND_DISCOVERY.md.
 
 #### 7. References
 
@@ -1097,6 +1103,10 @@ If permitted, show opt-in directory under Settings/Help (or link to developer's 
 
 Implement Help & Support > searchable Help Center, contextual Learn more links beside settings, and read-only Widget Health Check plus App Health summary per DOCUMENTATION_STANDARD.md. Guides in docs/merchant remain planned until verified. Check widget configuration, catalog, eligibility, plan/quota, fallback and placement only where verifiable; return unknown when not detectable. No test telemetry or storefront mutation. Keep required privacy/support help available on all plans. Support references are opaque and sanitized; no raw customer data or secrets. Every new module or setting requires updated merchant guide and help mapping in the same change.
 
+#### 8.2 Find settings & features
+
+Implement app-specific search per [ADMIN_SEARCH_AND_DISCOVERY.md](ADMIN_SEARCH_AND_DISCOVERY.md): accessible app destination from Home/Settings/Help, grouped settings/pages/widgets/reports/help, synonyms and typo tolerance, direct field/tab deep links, server-filtered feature states and tenant widget search. Do not recreate Shopify global admin search or intercept its shortcuts. Add local settings filter, quick navigation and bounded favorites/recent destinations as specified. Search is read-only and free; no API provider. Every exposed setting must map to typed registry and merchant help, verified against actual UI.
+
 #### 9. Admin acceptance checklist
 
 - Every logical page has real loading/empty/error states, mobile and keyboard navigation, tenant verification.
@@ -1502,6 +1512,10 @@ T12: all primary and secondary pages, complete setting inventory and setup/build
 
 Follow DOCUMENTATION_STANDARD.md. Every merchant-facing change updates the relevant docs/merchant guide, settings defaults/ranges and help mapping in the same PR; verify actual instructions and record guide paths/status. No task complete with missing/inaccurate required help. No user-facing change -> record reason N/A. T01 add docs link/coverage check foundation as compatible; T12 searchable Help Center, contextual help, widget health checker and app health summary; T13 verify billing/report articles and plan/limit defaults; T14 publication review, troubleshooting/support reference and release notes. No feature availability claims before verified release.
 
+#### Admin search and usability acceptance
+
+T12 includes ADMIN_SEARCH_AND_DISCOVERY.md: app-specific Find settings page and local Settings filter, typed settings/help registry, synonym/typo matching, safe field navigation, tenant widget-name search, quick actions, bounded favorites/recent destinations where supported. T13 adds report/billing search targets and verifies plan locks. T14 verifies accessibility, all links and platform review. Every merchant-facing task updates search mapping or records justified exclusion; no new external AI dependency. Phase 2 preset templates, bulk edits, rollback, campaigns and merchant AI assistant remain optional.
+
 #### Task evidence template
 
 Task ID, status (pending/in progress/blocked/done), date, commit, changed files, decisions, migration impact, merchant guide paths/verification or justified N/A, commands run, test results, live/manual evidence, unresolved risks, next task. Mark done only when acceptance verified; no credentials/dev-store access -> document exactly what remains pending. Do not skip blocked prerequisites without explicit reviewed alternative.
@@ -1588,6 +1602,8 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 - Verify the guide against actual UI and settings schema; record real evidence and status. Never publish planned or unverified instructions as available. Update release notes only for verified releases, and task evidence with guide paths/checks. If no merchant-facing change, state why documentation is not applicable.
 - Missing or inaccurate merchant help is a task completion blocker. Keep privacy/data access help available on every plan. No fake screenshots, secrets or customer data in docs. Build help search, contextual links and read-only health diagnostics as scoped in T12–T14.
 
+- Follow docs/ADMIN_SEARCH_AND_DISCOVERY.md. Every merchant-facing setting/page/feature/report gets a searchable typed registry entry or documented exclusion, exact navigation/field anchor, synonyms, entitlement state and help link. Search must be app-specific, read-only, tenant-safe and not imitate Shopify global admin search. Test direct field navigation and update merchant help in the same PR.
+
 #### Definition of done
 
 Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.
@@ -1643,6 +1659,10 @@ Maintain this table or a machine-readable equivalent once application code is sc
 
 New module requires a new guide or explicit section and mapping; do not rely on a generic FAQ. Keep actual anchors stable or migrate links. T01 adds basic documentation checks if compatible with scaffold. T12 builds help UI and typed manifest; T13 verifies report and billing help; T14 checks publication completeness before release.
 
+#### 3.1 Search coverage requirement
+
+Follow ADMIN_SEARCH_AND_DISCOVERY.md. Every new or renamed merchant setting/module/page/report must update its typed searchable registry entry (stable ID, exact label, synonyms, allowlisted route/section/field anchor, feature key, help ID) or justify why it is intentionally excluded. Test direct navigation, focus, entitlement and help mapping; CI validates registry coverage as code emerges. Update merchant/FIND_SETTINGS.md for new search journeys.
+
 #### 4. Automated and manual checks
 
 - CI: Markdown links and known guide/anchor IDs resolve; no duplicate guide IDs; manifest publication state valid; published guides require verification evidence; check setting registry IDs covered by guide mappings as application schemas emerge.
@@ -1660,4 +1680,88 @@ E. Optional future feedback, multilingual help and guided tours after MVP if jus
 
 No change to core product algorithms, pricing, Shopify approval requirements or external provider defaults. Guides and improvements are design only; implementation tasks remain unchecked.
 
-Merchant guide index: [docs/merchant/README.md](docs/merchant/README.md). Individual store-owner manuals remain canonical in that folder; all are planned drafts until their feature is verified. Template: [docs/templates/MODULE_GUIDE_TEMPLATE.md](docs/templates/MODULE_GUIDE_TEMPLATE.md).
+Merchant guide index: [docs/merchant/README.md](docs/merchant/README.md). Individual guides remain canonical in that folder, planned until verified. Template: [docs/templates/MODULE_GUIDE_TEMPLATE.md](docs/templates/MODULE_GUIDE_TEMPLATE.md).
+
+---
+
+## Part K — App-wide settings search and feature discovery
+
+### App-wide settings search and feature discovery
+
+Status: proposed MVP design, no application code or verification yet. Owner requested direct navigation to settings because of the large configuration inventory. This is a merchant-admin feature, not storefront product search. No OpenAI API, external search service or vector database required.
+
+#### 1. Merchant experience
+
+Provide an app-specific Find settings & features destination at logical /app/search, linked prominently from Home, Settings, Help & Support and an appropriate in-app page action where supported. On Settings, include a local filter for sections. Use supported Shopify App Home/Polaris components and App Bridge navigation. Do not recreate Shopify's global admin search, sidebar or top bar inside our iframe; do not intercept Shopify's global keyboard shortcuts or claim to search the entire Shopify admin. Verify placement against current App Design Guidelines. All plans receive search, navigation and help without quota or upsell requirement.
+
+On open with empty query, show a concise group of frequent destinations (widget builder, tracking, analytics, billing, catalog sync), merchant-specific favorites if implemented, and optional recent destinations. Search as merchant types; group matching results by Settings, Pages & features, Widgets, Reports, Help. Include actual title, short description, breadcrumb, plan/availability state and direct navigation. Support ordinary terminology and synonyms, typo tolerance and keyboard navigation. Enter opens selected result; Escape closes only app-owned transient search UI; arrow keys move within suggestions; accessible list or ordinary links fallback. Announce result count without excessive screen-reader updates; mobile full page, focus-visible and labels. No search-triggered mutations, no automatic navigation on typing, no automatic upgrade. Preserve unsaved edits using scaffold's supported save bar/navigation guard; cancel leaves form intact.
+
+Illustrative query-to-destination map (actual paths/labels must be verified during T12):
+
+| Search terms | Result | Destination (logical) |
+|---|---|---|
+| tracking, pixel, customer activity | Enable customer activity tracking | /app/settings?section=privacy#setting-tracking-enabled |
+| consent, GDPR, data deletion | Tracking & privacy | /app/settings?section=privacy#setting-data-requests |
+| product count, number, limit | Default products per widget | /app/settings?section=widgets#setting-default-item-count |
+| colors, colour, card style | Widget appearance defaults | /app/settings?section=widgets#setting-card-colors |
+| hide out of stock, unavailable | Availability safeguard | /app/settings?section=filters#setting-hide-unavailable |
+| frequently bought, FBT, bundle | Frequently bought together | /app/recommendations/combinations#strategy-fbt |
+| customer history, personalization | Personalization | /app/settings?section=personalization#setting-personalization-enabled |
+| chatgpt, openai, API key | AI engine and provider status | /app/settings/ai#setting-ai-mode |
+| ranking weights, scores | Custom ranking weights | /app/settings/ai#setting-ranking-weights |
+| pricing, subscription, upgrade | Plans & Billing | /app/billing#plan-comparison |
+| revenue, orders, sales | Attributed revenue report | /app/analytics?report=revenue |
+| resync, import, sync | Catalog synchronization | /app/settings?section=sync#setting-catalog-sync |
+| widget missing, not showing | Widget health check help | /app/support/help/troubleshooting#1-run-widget-health-check-planned |
+| uninstall, delete data | Privacy/uninstall instructions | /app/support/help/troubleshooting#5-pause-or-uninstall |
+
+Search for specific widget names within authenticated shop; selecting a widget opens its detail page. No global customer profiles or raw shopper activities in search. Product catalog search remains on Products & Catalog; optional tenant-scoped product results later if measured need. Query-specific widget settings link to actual selected widget only if context known; otherwise open widget selection and relevant settings section. Do not invent a widget ID.
+
+#### 2. Single navigation/settings registry
+
+Use one typed registry consumed by actual admin setting components, search, contextual help and coverage checks. Proposed static files app/modules/admin-search/registry.ts, normalize.ts, rank.ts, search.service.server.ts; app/components/admin/FindSettings, SearchResults, SettingAnchor, FavoriteLink. Generated router conventions take precedence. Registry stores stable id, title/i18n key, description/i18n key, category, synonyms[], keywords[], route key, validated section/tab/anchor, optional FeatureKey/min plan, required permissions, release flag, help guide ID/anchor, scope (static or tenant widget). No executable action or arbitrary URL. Keep exact labels and default descriptions from typed setting config and translations; no duplicated plan matrix. Merchant help guide ID/anchor links must resolve and match published feature availability.
+
+Example static entry (illustrative TypeScript):
+```ts
+{
+  id: "settings.tracking.enabled",
+  kind: "setting",
+  titleKey: "settings.tracking.enabled.label",
+  synonyms: ["pixel", "customer activity", "tracking"],
+  destination: { route: "settings", section: "privacy", anchor: "setting-tracking-enabled" },
+  help: { guideId: "settings-and-reports", anchor: "5-tracking-and-privacy" },
+  feature: "privacy_security_controls"
+}
+```
+
+Every new or changed merchant-facing setting/page/report/feature requires a registry entry/update and help mapping in same PR. Mark deliberately non-searchable controls with reason (e.g., credential input, unsafe admin action, repeated field). CI checks route, field ID, allowed section/anchor, duplicate IDs, published help and feature key validity against actual registry/schema. Test that result opens correct tab, expands section if collapsed, waits for asynchronous render, scrolls/focuses field or heading, highlights briefly without relying on color, and respects reduced motion. Preserve embedded auth/navigation context via supported router APIs; use allowlisted route builders, never concatenate query into arbitrary paths. Back/forward navigation works. Missing target falls back to relevant page with clear notice; no unsafe redirect or stale saved link.
+
+#### 3. Search engine (MVP)
+
+Use local deterministic matching over small authorized static registry; no paid API, LLM or external index. Normalize Unicode/case, punctuation, whitespace and diacritics, tokenize; maintain curated synonyms/aliases (color/colour, FBT/bundle, pixel/tracking, AI/OpenAI, billing/plan, cart/upsell). Distinguish "bundle" suggestions from real Shopify bundle SKU. Proposed ranking: exact title 100, exact alias 90, title prefix 80, all-token title/alias matches 60, all-token keyword/description match 40, bounded typo match 20. Add small deterministic section relevance adjustment and stable title/id tie break; tune via test fixtures. For fuzzy match use bounded edit distance 1–2 on sufficiently long tokens, cap input length (100 chars proposed) and result count (20 total, max 5 per category initial). Never return arbitrary unrelated matches just to fill count. One-character query may show prefix-only suggestions. Support short domain acronyms. For no results show alternative search examples and Help Center link. No fabricated AI answer.
+
+Dynamic widgets: authenticated GET /app/search/resources?q=... (logical) after min 2 chars/debounce ~250ms; server resolves tenant from admin auth, bounded indexed name search (max 10 initially), verify widget ownership and feature states. Abort stale requests, ignore out-of-order response, graceful static results if dynamic search fails. Use no-store for tenant-specific results. Do not fetch full catalog, customer records or logs for search. Limit request rate, sanitize/escape display text, reject malformed query. Static entries may be client-filtered only from authorized registry returned by server, not a public dump of hidden routes. Search terms are ephemeral; do not log raw merchant queries, secrets, customer identifiers or full URLs. No shopper tracking and no search analytics beyond explicitly reviewed aggregate non-identifying metrics.
+
+#### 4. Entitlements and visibility
+
+Use existing resolveFeatureState policy consistently. AVAILABLE -> direct setting/page. LOCKED_PLAN -> released supported feature with required Pro/Pro Max badge; direct link to disabled settings or explanatory preview plus intentional View plans. NEEDS_SETUP -> direct configuration/help with exact missing prerequisite; never claim upgrade fixes missing order permission/consent. HIDDEN -> exclude completely from results and search index (unreleased, incompatible, platform-ineligible, optional app directory disabled). Security/required data access/privacy help available all plans. Unknown paid status -> no paid functionality, explain verification pending. Never link to secret management, operator-only routes or another shop. Search navigation does not grant authorization: actual route loader/action checks tenant, plan, permissions, feature flags and quota independently.
+
+#### 5. Additional usability enhancements
+
+MVP additions (bounded, implement with T12 after core settings are working):
+- **Quick actions**: Home links to Create widget, Sync status, Preview recommendations, Widget health, Reports and Find settings. Links open existing forms/pages, never execute sync, publish, charge or delete on click without normal explicit confirmation.
+- **Favorites/pinned settings**: Allow merchant to bookmark frequently used authorized registry destinations; optional per-admin-user when supported, otherwise store-level explicitly labeled. Persist stable IDs only, no query text/credentials. Clear/remove action; cap 12 (proposed). Revalidate on each render, hide revoked/unreleased destinations. No direct data access from favorite alone.
+- **Recently opened destinations**: Optional last 5 registry IDs, not customer/shopper activity, no query strings or object details. Prefer session-only by default, clear/reset; avoid cross-user leakage and do not send telemetry. If stable admin-user context unavailable, session-only; no fingerprinting.
+- **Settings organization**: Basic/advanced sections, clear labels, inline explanation, relevant defaults, collapsible advanced options and reset per section with preview/confirmation for material changes. Avoid hidden mandatory controls. Preserve existing plan/consent/availability protections.
+
+Phase 2 candidates, not MVP commitments: reusable industry widget presets (fashion/electronics/home/beauty, synthetic presets, merchant review before applying); merchant configuration change history and reviewed rollback; safe bulk edit/config export/import with validation; scheduled campaigns with timezone and overlap checks; recommendation quality diagnostics and alerts; A/B experiments with real attribution; multilingual search/help; optional guided merchant AI assistant after data/budget/provider approval. Prioritize based on merchant feedback. Do not add these during T01–T14 without approval. No new billing tier or external AI dependency.
+
+#### 6. Testing and acceptance
+
+Unit: exact/alias/prefix/fuzzy/case/diacritic, acronyms, relevance tie, empty/unknown/long/malicious query, hidden entry filter, correct plan labels, stable mapping. Integration: tenant A/B widget names, unauthorized dynamic request, protected route direct access, plan downgrade and pending billing, disabled Explore Apps/AI, app proxy not used for admin search, rate limits, stale responses. UI/E2E: open Find settings from Home/Settings/Help, keyboard and screen reader, mobile, result focus/scroll/tab expansion, embedded auth, back/forward, unsaved changes prompt, favorites removal and hidden-item cleanup, no automatic action/charge. Verify every search registry destination matches actual setting field and published guide; unknown results safe. Performance proposed: static search under 50ms on representative device and dynamic p95 under 300ms for bounded widget search; measure not promise.
+
+T12: static registry, direct field links, search page, local Settings filter, quick navigation, favorites/recent destinations if safe identity available, help links. T13: report/billing entries and plan state verification. T14: final link/accessibility and Shopify review checks. Update merchant guide in same PR and do not publish before actual verification.
+
+Official references checked 2026-11-27: https://shopify.dev/docs/apps/design/app-structure ; https://shopify.dev/docs/apps/build/app-home ; https://shopify.dev/docs/apps/build/accessibility ; https://shopify.dev/docs/apps/build/app-home/migrate-from-polaris-react/top-bar . Shopify owns the admin global search; our app-specific destination must not imitate it.
+
+Merchant guide: [docs/merchant/FIND_SETTINGS.md](docs/merchant/FIND_SETTINGS.md).

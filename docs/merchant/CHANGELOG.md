@@ -10,6 +10,8 @@ No released features yet. All existing guides are planned drafts. Do not present
 - Reports, usage and Free/Pro/Pro Max plan management.
 - Searchable help, contextual guidance and widget health diagnostics.
 
+- App-specific Find settings search, direct field navigation, quick links and bounded favorites/recent destinations (planned).
+
 ## Release note format (append after verified release)
 
 Version / date / affected plans / what's new / what changed in settings / migration or merchant action required / known limitations / links to updated guides. Mark preview or phased rollout explicitly. Do not claim availability before deployment and feature eligibility are verified.

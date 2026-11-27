@@ -56,6 +56,10 @@ T12: all primary and secondary pages, complete setting inventory and setup/build
 
 Follow DOCUMENTATION_STANDARD.md. Every merchant-facing change updates the relevant docs/merchant guide, settings defaults/ranges and help mapping in the same PR; verify actual instructions and record guide paths/status. No task complete with missing/inaccurate required help. No user-facing change -> record reason N/A. T01 add docs link/coverage check foundation as compatible; T12 searchable Help Center, contextual help, widget health checker and app health summary; T13 verify billing/report articles and plan/limit defaults; T14 publication review, troubleshooting/support reference and release notes. No feature availability claims before verified release.
 
+## Admin search and usability acceptance
+
+T12 includes ADMIN_SEARCH_AND_DISCOVERY.md: app-specific Find settings page and local Settings filter, typed settings/help registry, synonym/typo matching, safe field navigation, tenant widget-name search, quick actions, bounded favorites/recent destinations where supported. T13 adds report/billing search targets and verifies plan locks. T14 verifies accessibility, all links and platform review. Every merchant-facing task updates search mapping or records justified exclusion; no new external AI dependency. Phase 2 preset templates, bulk edits, rollback, campaigns and merchant AI assistant remain optional.
+
 ## Task evidence template
 
 Task ID, status (pending/in progress/blocked/done), date, commit, changed files, decisions, migration impact, merchant guide paths/verification or justified N/A, commands run, test results, live/manual evidence, unresolved risks, next task. Mark done only when acceptance verified; no credentials/dev-store access -> document exactly what remains pending. Do not skip blocked prerequisites without explicit reviewed alternative.

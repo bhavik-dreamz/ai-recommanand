@@ -45,6 +45,10 @@ Maintain this table or a machine-readable equivalent once application code is sc
 
 New module requires a new guide or explicit section and mapping; do not rely on a generic FAQ. Keep actual anchors stable or migrate links. T01 adds basic documentation checks if compatible with scaffold. T12 builds help UI and typed manifest; T13 verifies report and billing help; T14 checks publication completeness before release.
 
+## 3.1 Search coverage requirement
+
+Follow ADMIN_SEARCH_AND_DISCOVERY.md. Every new or renamed merchant setting/module/page/report must update its typed searchable registry entry (stable ID, exact label, synonyms, allowlisted route/section/field anchor, feature key, help ID) or justify why it is intentionally excluded. Test direct navigation, focus, entitlement and help mapping; CI validates registry coverage as code emerges. Update merchant/FIND_SETTINGS.md for new search journeys.
+
 ## 4. Automated and manual checks
 
 - CI: Markdown links and known guide/anchor IDs resolve; no duplicate guide IDs; manifest publication state valid; published guides require verification evidence; check setting registry IDs covered by guide mappings as application schemas emerge.

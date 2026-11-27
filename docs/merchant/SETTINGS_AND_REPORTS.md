@@ -2,6 +2,10 @@
 
 Status: planned. Proposed paths/values must be verified after implementation. All setup controls are merchant-admin-only; settings belong to the authenticated shop. Use actual Shopify-provided plan status, not a client-entered value.
 
+## Find any setting
+
+Use the app's Find settings & features destination to search by setting name or phrase and jump to the relevant field. See [Find settings](FIND_SETTINGS.md). Planned, not yet implemented; no extra plan or API key required.
+
 ## 1. General settings
 
 Path: Settings > General. All plans. Default enabled installed app; shop timezone/locale from Shopify where supported. Shop name is read-only.

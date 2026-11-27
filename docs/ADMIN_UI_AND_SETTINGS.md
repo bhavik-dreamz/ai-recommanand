@@ -118,6 +118,10 @@ If permitted, show opt-in directory under Settings/Help (or link to developer's 
 
 Implement Help & Support > searchable Help Center, contextual Learn more links beside settings, and read-only Widget Health Check plus App Health summary per DOCUMENTATION_STANDARD.md. Guides in docs/merchant remain planned until verified. Check widget configuration, catalog, eligibility, plan/quota, fallback and placement only where verifiable; return unknown when not detectable. No test telemetry or storefront mutation. Keep required privacy/support help available on all plans. Support references are opaque and sanitized; no raw customer data or secrets. Every new module or setting requires updated merchant guide and help mapping in the same change.
 
+## 8.2 Find settings & features
+
+Implement app-specific search per [ADMIN_SEARCH_AND_DISCOVERY.md](ADMIN_SEARCH_AND_DISCOVERY.md): accessible app destination from Home/Settings/Help, grouped settings/pages/widgets/reports/help, synonyms and typo tolerance, direct field/tab deep links, server-filtered feature states and tenant widget search. Do not recreate Shopify global admin search or intercept its shortcuts. Add local settings filter, quick navigation and bounded favorites/recent destinations as specified. Search is read-only and free; no API provider. Every exposed setting must map to typed registry and merchant help, verified against actual UI.
+
 ## 9. Admin acceptance checklist
 
 - Every logical page has real loading/empty/error states, mobile and keyboard navigation, tenant verification.

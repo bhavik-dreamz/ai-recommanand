@@ -12,6 +12,8 @@
 | Widget health, common problems and support | [Troubleshooting](TROUBLESHOOTING.md) | T12–T14 | Planned |
 | Product changes and new features | [Merchant release notes](CHANGELOG.md) | Every merchant-facing release | Planned |
 
+- [Find settings, features and help](FIND_SETTINGS.md) — direct navigation and common search terms (planned; T12–T14).
+
 ## Quick start (once released)
 
 1. Install the app from its approved listing and open it inside Shopify admin.
