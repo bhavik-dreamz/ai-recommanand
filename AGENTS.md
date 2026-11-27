@@ -60,6 +60,8 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 - Storefront market availability, variant and live price must be checked using supported Shopify context. No checkout theme blocks; separate eligible extensions are future scope.
 - Record actual implementation evidence and blockers in docs/TASKS.md. Keep master snapshot synchronized after documentation changes. If a later decision is not yet approved, use an explicitly labeled dev-only placeholder or defer that capability.
 
+- Read docs/SUBSCRIPTION_PLANS.md for any gated feature or billing work. Use typed FREE/PRO/PRO_MAX feature and quota catalog; fail closed on unknown paid entitlement. Never trust plan/price from client, bypass quotas, sell unfinished AI features or activate live pricing without owner approval. Privacy/security/deletion remain available on every plan.
+
 ## Definition of done
 
 Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.

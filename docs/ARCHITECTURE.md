@@ -51,6 +51,7 @@ Adapt generated files rather than replacing the Shopify scaffold. Names below ar
     STEP_06_RECOMMENDATION_ENGINE.md
     STEP_07_STOREFRONT_AND_ADMIN.md
     STEP_08_ANALYTICS_AND_BILLING.md
+    SUBSCRIPTION_PLANS.md
     STEP_09_RELEASE_AND_OPERATIONS.md
     TASKS.md
     decisions/
@@ -149,6 +150,10 @@ Keep current supported Node, CLI, template, dependency lockfile and stable Shopi
 Deploy app and worker separately from same codebase; managed PostgreSQL with backups and restore testing. Choose hosting/budget before production. Use bounded queues, retry with jitter, dead-letter handling, metrics and alerts. Proposed dev targets: max 20 events/32 KiB per request; event acceptance p95 under 300 ms and recommendation p95 under 300 ms in a declared load-test scenario, not guaranteed SLAs. Do not block storefront rendering on analytics.
 
 Review privacy, network declarations, protected data permissions, API limits, billing and App Store requirements before submission. No production launch without live multi-store and privacy acceptance.
+
+## Plan entitlement boundary
+
+Use typed Free/Pro/Pro Max feature and usage policy from SUBSCRIPTION_PLANS.md. Verify subscription effective state through Shopify App Pricing and enforce feature/limit gates across admin, storefront, ingestion and jobs. Use tenant-scoped atomic quota ledgers; no billing enforcement blocks privacy or security workflows.
 
 ## 7. References
 

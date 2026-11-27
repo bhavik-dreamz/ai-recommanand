@@ -16,7 +16,7 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 | T10 | Order sync and financial reconciliation (permission-gated) | T04,T09 | Approved scope verified or catalog-only fallback explicitly documented; eligible lines, refunds/cancel tested |
 | T11 | Candidate generation, ranking, relationship jobs and fallback | T10 | All Step 6 MVP algorithms unit/integration tested; deterministic, tenant safe, cold-start; no consent -> contextual |
 | T12 | Embedded merchant UI, rules, Theme App Extension, recommendation proxy | T11 | Two themes/stores, market/variant and cart tests, no unsafe identity/price; tracking link spike or contextual fallback |
-| T13 | Analytics, reconciled attribution, Shopify plan entitlements | T12 | Metrics definitions/accuracy, billing test flow; revenue unavailable when linkage not verified |
+| T13 | Analytics, reconciled attribution, Free/Pro/Pro Max Shopify plans, entitlements and quotas | T12 | Metrics accuracy, three-plan feature/limit and lifecycle tests, atomic quotas; revenue unavailable when linkage not verified |
 | T14 | CI, staging/production readiness, App Store submission preparation | T13 | Release checklist and tests pass, approval/hosting/pricing/launch decisions recorded; user authorizes production actions |
 
 ## Progress checklist
@@ -46,7 +46,7 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 
 ## Work breakdown and required documents
 
-T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. T05–T09: STEP_05_CUSTOMER_TRACKING.md. T10–T11: STEP_06_RECOMMENDATION_ENGINE.md. T12: STEP_07_STOREFRONT_AND_ADMIN.md. T13: STEP_08_ANALYTICS_AND_BILLING.md. T14: STEP_09_RELEASE_AND_OPERATIONS.md. PROJECT_SPEC.md is a consolidated snapshot for reading offline; modular documents are authoritative for editing. Regenerate master snapshot after meaningful doc updates; do not manually maintain two conflicting specs.
+T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. T05–T09: STEP_05_CUSTOMER_TRACKING.md. T10–T11: STEP_06_RECOMMENDATION_ENGINE.md. T12: STEP_07_STOREFRONT_AND_ADMIN.md. T13: STEP_08_ANALYTICS_AND_BILLING.md and SUBSCRIPTION_PLANS.md. Enforce plan gates during T05–T12; implement authoritative Shopify reconciliation and quota ledger in T13 (earlier tasks may use typed dev fixtures, not live access). T14: STEP_09_RELEASE_AND_OPERATIONS.md. PROJECT_SPEC.md is a consolidated snapshot for reading offline; modular documents are authoritative for editing. Regenerate master snapshot after meaningful doc updates; do not manually maintain two conflicting specs.
 
 ## Task evidence template
 

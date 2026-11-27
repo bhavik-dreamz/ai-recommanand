@@ -1,6 +1,6 @@
 # Shopify AI Product Recommendation App — Complete Development Specification
 
-**Version:** 1.0 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
+**Version:** 1.1 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
 
 This consolidated Markdown contains all requirements, logical schema, recommendation algorithms, implementation contracts, privacy controls, release plan and coding-agent instructions. Modular sources in docs/ and the original baseline remain editable sources of truth. Later step-specific decisions supersede earlier historical proposals. All defaults are proposed, not production commitments. Commercial pricing, hosting, protected-data approval and live transport/identity/attribution validation remain open. Start with T01 only.
 
@@ -12,6 +12,7 @@ This consolidated Markdown contains all requirements, logical schema, recommenda
 - Part D — Step 6 recommendation engine
 - Part E — Step 7 storefront and admin
 - Part F — Step 8 analytics and billing
+- Part F1 — Subscription plans: Free, Pro and Pro Max
 - Part G — Step 9 release and operations
 - Part H — Task roadmap
 - Part I — Agent instructions
@@ -440,6 +441,7 @@ Adapt generated files rather than replacing the Shopify scaffold. Names below ar
     STEP_06_RECOMMENDATION_ENGINE.md
     STEP_07_STOREFRONT_AND_ADMIN.md
     STEP_08_ANALYTICS_AND_BILLING.md
+    SUBSCRIPTION_PLANS.md
     STEP_09_RELEASE_AND_OPERATIONS.md
     TASKS.md
     decisions/
@@ -539,6 +541,10 @@ Deploy app and worker separately from same codebase; managed PostgreSQL with bac
 
 Review privacy, network declarations, protected data permissions, API limits, billing and App Store requirements before submission. No production launch without live multi-store and privacy acceptance.
 
+#### Plan entitlement boundary
+
+Use typed Free/Pro/Pro Max feature and usage policy from SUBSCRIPTION_PLANS.md. Verify subscription effective state through Shopify App Pricing and enforce feature/limit gates across admin, storefront, ingestion and jobs. Use tenant-scoped atomic quota ledgers; no billing enforcement blocks privacy or security workflows.
+
 #### 7. References
 
 - https://shopify.dev/docs/apps/build/build?framework=reactRouter
@@ -549,7 +555,6 @@ Review privacy, network declarations, protected data permissions, API limits, bi
 - https://www.prisma.io/docs
 
 Verify against the selected stable version during implementation.
-
 
 ---
 
@@ -993,17 +998,9 @@ A/B testing Phase 2: stable consented randomized assignments, eligible populatio
 
 #### 8.4 Billing and entitlement design
 
-Use Shopify-provided billing. Current Shopify guidance makes Shopify App Pricing (formerly Managed Pricing) default for new public apps when supported. Configure pricing in Shopify's dashboard, not local payment forms. Verify current plan selection, active subscription and lifecycle event APIs (including Partner API if applicable) before coding; do not assume older Billing API webhooks apply to managed pricing. Manual Billing API only if supported exception and documented decision. No off-platform card collection.
+The canonical commercial and technical plan specification is [SUBSCRIPTION_PLANS.md](SUBSCRIPTION_PLANS.md). Owner requested Free, Pro and Pro Max. Proposed prices are FREE $0, PRO $9.99/month, PRO_MAX $29.99/month, with proposed 14-day paid trial. Included widgets 2/10/30, monthly recommendation requests 2,000/50,000/250,000, monthly accepted tracking events 10,000/250,000/1,250,000. Pro unlocks hybrid, FBT, personalization, cart and rules; Pro Max adds custom weights, advanced compatibility rules, analytics/export, priority jobs and higher limits. Advanced external AI and checkout are deferred. Privacy/security controls apply to all.
 
-Commercial prices not approved. Proposed feature tiers for development fixtures only:
-- Free: limited active widgets, catalog-related/recently-viewed where permitted, basic metrics.
-- Growth: FBT, personalization, rules, more widgets, reports.
-- Pro: advanced AI/experiments later, higher capacity.
-No actual monthly price/trial/usage quota is set; owner must approve before configuring live plans. Use fictional plan handles until verified. Do not charge or create production subscriptions during development.
-
-Entitlement service: resolve tenant, authoritative Shopify subscription state and mapped plan handle; cache briefly (proposed <=5 minutes) and reconcile on supported lifecycle events + periodic check. Store subscriptions table with provider, external ID, plan key, status, verified_at, period end nullable, currency/amount where available. Treat client plan and URL redirect parameters as untrusted. Fail closed for paid features when status unverified, preserve merchant configs and allowed free features; no surprise charge, no deletion on downgrade. Grace policy explicit and approved; trial transitions managed by Shopify. Rate-limit plan changes, no duplicate subscription actions, link to Shopify-hosted plan selection. On uninstall deactivate access and jobs; Shopify billing lifecycle handled through supported platform flow, verify status on reinstall. Do not silently reactivate expired premium widgets.
-
-Enforce feature flags server-side in widget serving, admin actions, job scheduling and limits; UI hides/marks unavailable but not sole enforcement. Define exact caps after pricing decision. Use internal usage counters with atomic increments; cap ingestion independently for security. If usage billing is later adopted, use supported Shopify app pricing events with idempotency and clear merchant disclosure; no guessed charges.
+Use Shopify App Pricing when supported, authoritative provider reconciliation, typed server-side entitlements, atomic tenant-scoped quotas, and safe fallback on downgrade, quota or unverified status. No usage charges, automatic upgrades or live billing configuration. Exact feature matrix, schema additions, UTC quota semantics and lifecycle are in the canonical plan document. Proposed commercial terms require owner approval before listing.
 
 #### 8.5 Tests and acceptance
 
@@ -1011,6 +1008,144 @@ Duplicate exposure/click/order, invalid references, expired window, multiple wid
 
 References: https://shopify.dev/docs/apps/launch/billing ; https://shopify.dev/docs/apps/launch/billing/shopify-app-pricing ; https://shopify.dev/docs/apps/launch/protected-customer-data ; https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements .
 
+---
+
+## Part F1 — Subscription plans: Free, Pro and Pro Max
+
+### Subscription plans — Free, Pro and Pro Max
+
+Status: proposed commercial launch configuration and implementation specification. Owner requested three tiers. Prices, quotas, trial length and support capacity below are proposed defaults; approve before configuring paid plans or accepting merchants. This supersedes the earlier illustrative Free/Growth/Pro tiers. No billing has been activated.
+
+#### 1. Plans and pricing
+
+| Plan key | Display name | Proposed monthly USD | Trial | Audience |
+|---|---|---:|---|---|
+| FREE | Free | 0.00 | None; ongoing free plan | New and small stores |
+| PRO | Pro | 9.99 | Proposed 14 days | Growing stores |
+| PRO_MAX | Pro Max | 29.99 | Proposed 14 days | Larger and established stores |
+
+Monthly recurring subscription only for MVP; no yearly pricing, overage charges, usage-based billing or automatic paid upgrades. Prices are configured in Shopify, not charged by the app. Trial eligibility and effective dates come from Shopify, not a locally invented trial. Do not advertise a trial until configured and verified. Each installed store has its own subscription and entitlements. A public Shopify app plan is unrelated to the merchant's own Shopify platform plan.
+
+Shopify App Pricing is the preferred/default billing method for new public apps where supported; configure the three public plans and trial options through the Shopify app distribution/listing pricing interface. Use Shopify-hosted plan selection and platform-managed charges. Verify exact plan handles, effective contract status, subscription lifecycle events and Partner API Active Subscription/Historical Events for the selected integration. Do not assume legacy Admin GraphQL Billing API subscriptions or APP_SUBSCRIPTIONS_UPDATE cover Shopify App Pricing. Keep test and live plan mappings separate. No card collection or external payment link.
+
+#### 2. Feature entitlement matrix
+
+All permissions are additive: Pro includes Free; Pro Max includes Pro. Availability also depends on implementation completion, app/platform eligibility, merchant settings, data access and shopper consent. A paid plan never bypasses any safety filter, consent or protected customer data permission.
+
+| Feature key | Free | Pro | Pro Max |
+|---|---|---|---|
+| related_products | Yes | Yes | Yes |
+| similar_products (catalog heuristics) | Yes | Yes | Yes |
+| recently_viewed (consent-gated) | Yes | Yes | Yes |
+| popular_products (eligible view counts) | Yes | Yes | Yes |
+| best_sellers (eligible orders) | No | Yes | Yes |
+| frequently_bought_together | No | Yes | Yes |
+| complementary_products | No | Yes | Yes |
+| smart_cross_sell | No | Yes | Yes |
+| smart_upsell | No | Yes | Yes |
+| hybrid_ranking | No | Yes | Yes |
+| behaviour_personalization | No | Yes | Yes |
+| cart_recommendations | No | Yes | Yes |
+| manual_product_matching | No | Yes | Yes |
+| product_exclusions | Yes | Yes | Yes |
+| custom_rules (pin, boost, category/collection/price filters) | No | Yes | Yes |
+| custom_algorithm_weights | No | No | Yes |
+| advanced_compatibility_rules | No | No | Yes |
+| basic_analytics (views/clicks/CTR) | Yes | Yes | Yes |
+| revenue_attribution (verified order linkage required) | No | Yes | Yes |
+| advanced_analytics (widget/strategy/time breakdown) | No | No | Yes |
+| csv_export (aggregate only) | No | No | Yes |
+| hide_app_branding | No | Yes | Yes |
+| priority_job_processing | No | No | Yes |
+| privacy_security_controls | Yes | Yes | Yes |
+
+Required compatibility checks apply to all plans. Advanced compatibility rules mean merchant-configurable rule authoring, not exclusive access to safety checks. Free uses a subtle optional app attribution only if permitted by current Shopify requirements; branding removal must not remove legal notices or controls. If branding rules do not permit this distinction, omit the branding restriction. MVP widget layouts: grid/carousel and basic styling for all. Free placements: product/home. Pro and Pro Max: product/home/collection/cart, subject to supported themes. Cart drawers, checkout and legacy-theme integrations are not guaranteed.
+
+Pro Max adds meaningful MVP capabilities (custom hybrid weights, compatibility rule authoring, aggregate reporting/export and higher limits) without depending on paid AI APIs. Semantic embeddings/pgvector, collaborative filtering, A/B testing, enhanced bundles, visual matching, natural-language search and eligible checkout upsells are future features; propose Pro Max access after implementation, cost review and owner approval. Keep flags off and do not list these as included in a live plan until ready.
+
+#### 3. Included limits and quota semantics
+
+| Resource | FREE | PRO | PRO_MAX |
+|---|---:|---:|---:|
+| Active widget configurations | 2 | 10 | 30 |
+| Monthly successful recommendation requests | 2000 | 50000 | 250000 |
+| Monthly accepted unique tracking events | 10000 | 250000 | 1250000 |
+| Items per widget | 4 | 8 | 12 |
+| Active rules | 5 (exclusions only) | 50 | 200 |
+| Aggregate reporting lookback (days) | 7 | 30 | 90 |
+| Maximum raw activity retention (days) | 7 | 30 | 90 |
+| Support | Standard | Standard | Priority (subject to staffed capacity) |
+
+Limits are per installed shop, not per visitor or per widget. No plan-specific product/catalog or order-sync cutoff is proposed; set tested infrastructure support bounds and disclose them, rather than silently syncing only part of a store. Protect all tiers with independent ingress rate limits, payload bounds, concurrency and job budgets. No unlimited claims.
+
+Monthly usage is a calendar month in UTC (not the Shopify billing cycle); dashboard shows exact reset instant. Upgrades or downgrades within a month retain existing consumption; compare against newly effective plan limits. No reset on reinstall within the month where lawfully permitted; never retain identifiable shopper data solely for quota enforcement or defeat redaction. New installations without permissible previous counters start fresh. Tracking quota counts unique accepted customer activity AND recommendation events across producers, not duplicates/rejections; use namespaces. Recommendation quota counts successful nonempty shopper-facing dynamic responses, including cached results, at most once per bounded request/idempotency reference; not admin previews, health checks, errors, empty results or legitimate retries of the same request. Treat untrusted request identifiers as retry hints, bind to tenant/endpoint/context and expire; do not allow a reused ID to create unlimited distinct responses. Apply a separate abuse budget to all calls, including empty/error/preview paths.
+
+For recommendation calls reserve one unit atomically before work, release on empty/error and finalize when returning a nonempty response; durable reservation expiry/reconciliation handles crash ambiguity. A successfully generated response that cannot be delivered due to network loss is counted once and its identical retry is not charged again. For events, dedup and atomically increment accepted counters in the same transaction as insert. Invalid/duplicate events do not consume quota. Concurrency tests must verify limits cannot be exceeded. Avoid a single hot counter bottleneck via measured optimization later, not relaxed correctness.
+
+At 80% and 100% show merchant dashboard warnings and reset date. No automatic charges. At recommendation cap, return empty result with quota status, gracefully hide the app block; existing native Shopify recommendations remain untouched. At tracking cap, stop accepting new telemetry for that month; serving may continue using already permitted retained data, or contextual fallback when consent/context unavailable. Keep privacy deletion, uninstall, security and billing reconciliation available even when all quotas exhausted. Do not bypass limits via alternative routes or queue jobs. Preview is admin-only, bounded and excluded from storefront analytics.
+
+Widget count refers to enabled widget configurations; multiple theme blocks may reference one config, but every actual storefront delivery counts toward usage. Enforce creation/activation and product count; on downgrade keep excess configurations saved but suspend excess active widgets by deterministic order (oldest eligible active configuration first, stable ID tie break) and disallowed strategies/rules; disclose selection and allow merchant to switch retained widgets. Do not silently delete merchant settings. Clamp effective product count while preserving configured count. Apply lower retention to retained data via reviewed deletion jobs; higher retention on upgrade does not restore deleted data. No loss of mandatory privacy controls. For Pro Max background-job priority use fair weighted queues with bounded per-shop concurrency; privacy/security jobs always have required priority independent of plan.
+
+#### 4. Implementation architecture and logical schema (T02 foundations, T13 billing)
+
+Create app/modules/billing/ with server-only plan-catalog, billing-provider adapter, subscription-reconciliation service, entitlement service, usage repository/service and admin routes. TypeScript PlanKey enum FREE/PRO/PRO_MAX; FeatureKey typed union from matrix. Version-controlled plan catalog is the initial source of feature/limit mapping, independent of provider prices. Display verified Shopify prices and terms for actual billing; do not accept a client-supplied price. Store provider handles in environment-specific verified configuration; never use display label as identity. Keep feature flags for unfinished features separate from plan mapping. Example entitlement response to authenticated merchant:
+
+```json
+{
+  "plan": "PRO",
+  "status": "ACTIVE",
+  "verifiedAt": "2026-11-27T12:00:00Z",
+  "features": {"frequently_bought_together": true, "custom_algorithm_weights": false},
+  "limits": {"activeWidgets": 10, "recommendationRequestsMonthly": 50000, "acceptedEventsMonthly": 250000, "itemsPerWidget": 8, "activeRules": 50, "analyticsDays": 30, "rawRetentionDays": 30},
+  "usage": {"recommendationRequests": 1200, "acceptedEvents": 5400},
+  "usageResetAt": "2026-12-01T00:00:00Z"
+}
+```
+
+Illustrative response only. Include only fields needed by UI; never expose provider credentials or customer data. Derive entitlements server-side at every relevant request/action/job boundary. Generic UI gating is insufficient.
+
+Logical schema additions/refinements to Step 4:
+- subscriptions: existing shop_id + provider, external_subscription_id, provider_plan_handle, plan_key, provider_status, normalized_state, effective_from, effective_until nullable, pending_plan_key nullable, pending_effective_at nullable, trial_end nullable, verified_at, updated_at; preserve history when needed; one effective contract per shop. Never force local status from return URL.
+- usage_counters: shop_id, period_start UTC date, metric (RECOMMENDATION_REQUEST/ACCEPTED_EVENT), used, reserved, updated_at; UNIQUE(shop_id,period_start,metric); nonnegative counters.
+- usage_reservations: shop_id, period_start, metric, idempotency_key, context_hash, status, units, expires_at, created_at; UNIQUE(shop_id,metric,idempotency_key); bounded retention; no shopper PII in ledger; transactional reserve/finalize/release. For accepted events use the event insert uniqueness and counter transaction rather than separate reservation.
+- billing_events: shop_id, provider_event_id (or verified event cursor), event_type, occurred_at, processed_at, status; UNIQUE(shop_id,provider_event_id); sanitized data only, idempotent reconciliation.
+- Optional plan version snapshot when policy changes; do not add merchant-custom arbitrary plans in MVP.
+
+All rows use tenant-scoped keys and relationships. Monetary values Decimal and currency, provider-derived. Do not store card details. Add indexes for usage period, expired reservations and billing reconciliation; review retention. Enforce plan with typed requireFeature(shop,feature), getEntitlements(shop), checkLimit and atomic consume/reserve helpers. Integrate at admin writes, storefront read/serve, event ingestion, relationship/analytics jobs, CSV export, retention scheduler. Verify shop installation and privacy first, plan second, feature readiness and quota third. Use consistent reason codes FEATURE_NOT_IN_PLAN, WIDGET_LIMIT, RULE_LIMIT, REQUEST_QUOTA, EVENT_QUOTA, BILLING_UNVERIFIED; no redirect to upsell on storefront. In merchant admin explain upgrade or wait/reset.
+
+#### 5. Subscription lifecycle
+
+1. Install -> authenticate shop -> reconcile authoritative Shopify contract. If no paid contract and free use is permitted, grant FREE. If Shopify requires plan selection, direct merchant to hosted selector first. Unknown provider state must not grant paid features.
+2. Merchant clicks Upgrade/Change plan -> authenticated server route provides supported Shopify-hosted plan selection link. Merchant explicitly approves; app does not create charges itself.
+3. Return/welcome link -> authenticate and refetch subscription/entitlement from Shopify, never trust plan from query. Display pending if contract not yet effective. Cache verified state briefly (target <=5 min) and reconcile periodically/on supported verified lifecycle events. Clear cache immediately when verified plan change occurs.
+4. Upgrade/trial -> activate only actual effective provider entitlement. Shopify determines proration/trial and pending effective times. Keep usage counters. Do not assume all upgrades immediate.
+5. Downgrade -> apply only at authoritative effective time, suspend ineligible widgets/rules, preserve configs, adjust retention/quotas, warn merchant. Pending downgrade does not prematurely remove paid access.
+6. Cancellation/frozen/expired/unverified -> fail closed for paid features when no current verified effective contract; safe Free fallback when permitted and installed, otherwise hide widgets. Never assume status based only on last local cache. Do not override effective contract during billing outage; report status unknown and retry boundedly.
+7. Uninstall -> revoke access, disable jobs and storefront, follow platform billing lifecycle and mandatory deletion. Reinstall -> refetch provider state, do not automatically restore paid access or charge again.
+
+Define normalized internal state FREE, ACTIVE, TRIAL (when provider confirms), PENDING, UNVERIFIED, INACTIVE, UNINSTALLED. Map provider responses explicitly; unsupported states -> UNVERIFIED. Trial and active paid entitlements identical for respective plan only while verified. Do not invent a local grace period or independent trial clock. Respect pending changes and provider-defined effective dates.
+
+#### 6. Merchant UI
+
+Add Plans & Billing page with three cards, price/trial from provider, feature comparison, current/effective plan, upcoming plan change, monthly usage progress and reset time, and Shopify-hosted change-plan CTA. Locked widgets/rules show why they are unavailable and a clear optional upgrade action. No dark patterns, automatic upgrades, hidden charges, misleading savings or "unlimited". Notify at usage thresholds within admin; priority support wording is provisional. Report fallback conditions distinctly (no order data, no consent, no verified attribution, not in plan, quota reached). Do not expose shopper browsing data as a billing feature.
+
+#### 7. Tasks and tests
+
+T02: schema foundation and typed tenant/plan context; no live charges.
+T05–T09: enforce consent and plan tracking allowances; development fixtures for all three plans.
+T11–T12: enforce strategy, rule, widget and item limits; feature flags; server-side checks on every route. T13: configure Shopify test plans and authoritative reconciliation, usage ledgers, upgrade/downgrade lifecycle, merchant UI and tests. T14: owner approves final commercial terms and listing only after features/caps and support are verified.
+
+Tests: table-driven all plan/feature combinations; unsupported provider status, incorrect plan handle, forged callback/query, cross-tenant request, trial/cancel/pending downgrade, upgrade without quota reset, exact UTC reset, concurrent quota reservation, dedupe and expiry, failed/empty requests, cache hits, cap UI and graceful storefront fallback, disabled tracking/consent, plan change while job running, analytics window bounds, export lock, downgrade config preservation, retention deletion, reinstall/mandatory redaction, test billing with $0 effective charges in eligible development stores. No production billing tests or charges without owner approval.
+
+#### 8. Launch decisions
+
+Owner must approve final $9.99/$29.99 pricing, 14-day trial, included caps, retention and support SLA after load/cost testing; assess hosting, database/event storage, sync and support cost per plan. Pro Max Phase 2 capabilities are not launch commitments. Validate paid plan feature parity and current Shopify plan configuration before listing. No app implementation, merchant billing or plan creation has been performed by this document.
+
+Official references (checked 2026-11-27):
+- https://shopify.dev/docs/apps/launch/billing
+- https://shopify.dev/docs/apps/launch/billing/shopify-app-pricing
+- https://shopify.dev/docs/apps/launch/billing/shopify-app-pricing/plans
+- https://shopify.dev/docs/apps/launch/billing/shopify-app-pricing/subscription-billing/setup-subscription-charges
 
 ---
 
@@ -1065,7 +1200,7 @@ Use public distribution, supported GraphQL Admin API, official extensions and Sh
 - Complete app name/branding and support email, accurate listing title/description/screenshots, plan pricing/trial/limits, clear feature availability, privacy policy/terms/support links and data-handling disclosure.
 - Request only required access scopes and protected customer data with documented purpose. Provide mandatory privacy webhook URLs, authenticate requests and demonstrate data request/redact/uninstall handling. Honor data minimization/retention and customer permissions.
 - App install/uninstall/reinstall must work without manual theme edits. Embedded UI coherent and responsive, onboarding clear, theme block instructions, fallback/empty states and no errors. Ensure no broken links or misleading AI, compatibility, conversion or discount claims.
-- Shopify App Pricing configuration/test flow (or approved exception). No off-platform charges. Checkout features not advertised until supported and approved.
+- Shopify App Pricing configuration/test flow (or approved exception). Use the Free/Pro/Pro Max matrix and limits in SUBSCRIPTION_PLANS.md; verify all advertised features and owner-approved pricing/trial/quotas before listing. No off-platform charges. Checkout features not advertised until supported and approved.
 - Provide reviewer instructions with exact reproducible flows on test store, test products/order scenarios, credentials only via Shopify's approved review process, screenshots/video of real working features. Do not use production customer data.
 - Run automated app checks, security/quality requirements, current App Store review requirements and optional Built for Shopify requirements separately. Resolve findings; submit and handle reviewer feedback. No production approval or timeline guaranteed.
 
@@ -1078,7 +1213,6 @@ A merchant can install, see sync progress, configure and activate at least one w
 #### 9.6 Decision register / owner handoff
 
 Before T01: developer account/dev store access, choose local tooling; before T03: job queue; before T05/T07: pixel scope and security/transport review; before T10: order access approval; before T12: market/visitor binding and theme compatibility; before T13: attribution correlation and Shopify plan configuration; before T14: hosting, budget, name, prices, privacy policy/support, production credentials and release approval. Document ADRs with context, options, decision, consequences and verification. Do not block unrelated local work on later decisions. Do not invent credentials, approval or commercial prices.
-
 
 ---
 
@@ -1102,7 +1236,7 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 | T10 | Order sync and financial reconciliation (permission-gated) | T04,T09 | Approved scope verified or catalog-only fallback explicitly documented; eligible lines, refunds/cancel tested |
 | T11 | Candidate generation, ranking, relationship jobs and fallback | T10 | All Step 6 MVP algorithms unit/integration tested; deterministic, tenant safe, cold-start; no consent -> contextual |
 | T12 | Embedded merchant UI, rules, Theme App Extension, recommendation proxy | T11 | Two themes/stores, market/variant and cart tests, no unsafe identity/price; tracking link spike or contextual fallback |
-| T13 | Analytics, reconciled attribution, Shopify plan entitlements | T12 | Metrics definitions/accuracy, billing test flow; revenue unavailable when linkage not verified |
+| T13 | Analytics, reconciled attribution, Free/Pro/Pro Max Shopify plans, entitlements and quotas | T12 | Metrics accuracy, three-plan feature/limit and lifecycle tests, atomic quotas; revenue unavailable when linkage not verified |
 | T14 | CI, staging/production readiness, App Store submission preparation | T13 | Release checklist and tests pass, approval/hosting/pricing/launch decisions recorded; user authorizes production actions |
 
 #### Progress checklist
@@ -1132,7 +1266,7 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 
 #### Work breakdown and required documents
 
-T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. T05–T09: STEP_05_CUSTOMER_TRACKING.md. T10–T11: STEP_06_RECOMMENDATION_ENGINE.md. T12: STEP_07_STOREFRONT_AND_ADMIN.md. T13: STEP_08_ANALYTICS_AND_BILLING.md. T14: STEP_09_RELEASE_AND_OPERATIONS.md. PROJECT_SPEC.md is a consolidated snapshot for reading offline; modular documents are authoritative for editing. Regenerate master snapshot after meaningful doc updates; do not manually maintain two conflicting specs.
+T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. T05–T09: STEP_05_CUSTOMER_TRACKING.md. T10–T11: STEP_06_RECOMMENDATION_ENGINE.md. T12: STEP_07_STOREFRONT_AND_ADMIN.md. T13: STEP_08_ANALYTICS_AND_BILLING.md and SUBSCRIPTION_PLANS.md. Enforce plan gates during T05–T12; implement authoritative Shopify reconciliation and quota ledger in T13 (earlier tasks may use typed dev fixtures, not live access). T14: STEP_09_RELEASE_AND_OPERATIONS.md. PROJECT_SPEC.md is a consolidated snapshot for reading offline; modular documents are authoritative for editing. Regenerate master snapshot after meaningful doc updates; do not manually maintain two conflicting specs.
 
 #### Task evidence template
 
@@ -1141,7 +1275,6 @@ Task ID, status (pending/in progress/blocked/done), date, commit, changed files,
 #### First prompt
 
 Read AGENTS.md, PROJECT_SPEC.md and docs/TASKS.md. Implement T01 only. Use current official Shopify template and preserve docs. Verify actual available checks and identify missing user setup. Stop before T02. Do not mark untested work complete.
-
 
 ---
 
@@ -1208,6 +1341,8 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 - Product ranking scores are heuristic relevance, not purchase probabilities. Never claim FBT, compatibility, personalization, discounts or attributed revenue without qualifying evidence. No automatic optional cart additions.
 - Storefront market availability, variant and live price must be checked using supported Shopify context. No checkout theme blocks; separate eligible extensions are future scope.
 - Record actual implementation evidence and blockers in docs/TASKS.md. Keep master snapshot synchronized after documentation changes. If a later decision is not yet approved, use an explicitly labeled dev-only placeholder or defer that capability.
+
+- Read docs/SUBSCRIPTION_PLANS.md for any gated feature or billing work. Use typed FREE/PRO/PRO_MAX feature and quota catalog; fail closed on unknown paid entitlement. Never trust plan/price from client, bypass quotas, sell unfinished AI features or activate live pricing without owner approval. Privacy/security/deletion remain available on every plan.
 
 #### Definition of done
 

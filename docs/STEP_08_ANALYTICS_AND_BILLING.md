@@ -36,17 +36,9 @@ A/B testing Phase 2: stable consented randomized assignments, eligible populatio
 
 ## 8.4 Billing and entitlement design
 
-Use Shopify-provided billing. Current Shopify guidance makes Shopify App Pricing (formerly Managed Pricing) default for new public apps when supported. Configure pricing in Shopify's dashboard, not local payment forms. Verify current plan selection, active subscription and lifecycle event APIs (including Partner API if applicable) before coding; do not assume older Billing API webhooks apply to managed pricing. Manual Billing API only if supported exception and documented decision. No off-platform card collection.
+The canonical commercial and technical plan specification is [SUBSCRIPTION_PLANS.md](SUBSCRIPTION_PLANS.md). Owner requested Free, Pro and Pro Max. Proposed prices are FREE $0, PRO $9.99/month, PRO_MAX $29.99/month, with proposed 14-day paid trial. Included widgets 2/10/30, monthly recommendation requests 2,000/50,000/250,000, monthly accepted tracking events 10,000/250,000/1,250,000. Pro unlocks hybrid, FBT, personalization, cart and rules; Pro Max adds custom weights, advanced compatibility rules, analytics/export, priority jobs and higher limits. Advanced external AI and checkout are deferred. Privacy/security controls apply to all.
 
-Commercial prices not approved. Proposed feature tiers for development fixtures only:
-- Free: limited active widgets, catalog-related/recently-viewed where permitted, basic metrics.
-- Growth: FBT, personalization, rules, more widgets, reports.
-- Pro: advanced AI/experiments later, higher capacity.
-No actual monthly price/trial/usage quota is set; owner must approve before configuring live plans. Use fictional plan handles until verified. Do not charge or create production subscriptions during development.
-
-Entitlement service: resolve tenant, authoritative Shopify subscription state and mapped plan handle; cache briefly (proposed <=5 minutes) and reconcile on supported lifecycle events + periodic check. Store subscriptions table with provider, external ID, plan key, status, verified_at, period end nullable, currency/amount where available. Treat client plan and URL redirect parameters as untrusted. Fail closed for paid features when status unverified, preserve merchant configs and allowed free features; no surprise charge, no deletion on downgrade. Grace policy explicit and approved; trial transitions managed by Shopify. Rate-limit plan changes, no duplicate subscription actions, link to Shopify-hosted plan selection. On uninstall deactivate access and jobs; Shopify billing lifecycle handled through supported platform flow, verify status on reinstall. Do not silently reactivate expired premium widgets.
-
-Enforce feature flags server-side in widget serving, admin actions, job scheduling and limits; UI hides/marks unavailable but not sole enforcement. Define exact caps after pricing decision. Use internal usage counters with atomic increments; cap ingestion independently for security. If usage billing is later adopted, use supported Shopify app pricing events with idempotency and clear merchant disclosure; no guessed charges.
+Use Shopify App Pricing when supported, authoritative provider reconciliation, typed server-side entitlements, atomic tenant-scoped quotas, and safe fallback on downgrade, quota or unverified status. No usage charges, automatic upgrades or live billing configuration. Exact feature matrix, schema additions, UTC quota semantics and lifecycle are in the canonical plan document. Proposed commercial terms require owner approval before listing.
 
 ## 8.5 Tests and acceptance
 

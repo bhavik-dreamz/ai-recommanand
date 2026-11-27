@@ -19,6 +19,7 @@ Public multi-tenant Shopify app for product discovery, personalized recommendati
 - [Step 6: Recommendation engine](docs/STEP_06_RECOMMENDATION_ENGINE.md)
 - [Step 7: Storefront and admin](docs/STEP_07_STOREFRONT_AND_ADMIN.md)
 - [Step 8: Analytics and billing](docs/STEP_08_ANALYTICS_AND_BILLING.md)
+- [Subscription plans: Free, Pro and Pro Max](docs/SUBSCRIPTION_PLANS.md) — proposed pricing, feature matrix, usage limits and billing contract
 - [Step 9: Release and operations](docs/STEP_09_RELEASE_AND_OPERATIONS.md)
 
 Modular documents are the editable source of truth; PROJECT_SPEC.md is a combined snapshot. Later step-specific decisions supersede earlier baseline proposals. Preserve the original Steps 1–4 file. Update affected modular document and regenerate consolidated snapshot when specifications change.
@@ -27,4 +28,4 @@ Modular documents are the editable source of truth; PROJECT_SPEC.md is a combine
 
 Clone repo, open root, start coding agent, and prompt: "Read AGENTS.md, PROJECT_SPEC.md and docs/TASKS.md. Implement T01 only, verify the scaffold and stop before T02." Do not build every feature in one turn. Use a Shopify developer account, development store, supported CLI/Node and local PostgreSQL. User must complete credentials/login and later commercial decisions. Never commit secrets or real customer data.
 
-Proposed stack: official Shopify React Router template, TypeScript, PostgreSQL/Prisma, Shopify GraphQL Admin API, Web Pixels and Theme App Extensions; PostgreSQL-backed durable jobs. Redis/pgvector/external AI deferred until justified. Shopify App Pricing preferred for new public apps where supported. Current repository is public; consider making it private before commercial implementation.
+Proposed stack: official Shopify React Router template, TypeScript, PostgreSQL/Prisma, Shopify GraphQL Admin API, Web Pixels and Theme App Extensions; PostgreSQL-backed durable jobs. Redis/pgvector/external AI deferred until justified. Shopify App Pricing preferred for new public apps where supported. Proposed launch plans: Free ($0), Pro ($9.99/month), Pro Max ($29.99/month); owner approval, cost testing and Shopify configuration pending. Current repository is public; consider making it private before commercial implementation.
