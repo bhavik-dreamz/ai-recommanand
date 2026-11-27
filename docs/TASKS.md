@@ -41,6 +41,7 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 - [ ] P2-01 — Managed product embeddings + pgvector per AI_PROVIDER_AND_COSTS.md; provider/model/privacy/budget ADR and offline evaluation
 - [ ] P2-02 — Collaborative filtering and stronger preference profiles; consent, density and deletion tests
 - [ ] P2-03 — Advanced bundles, A/B testing and attribution improvements
+- [ ] P2-04 — Smart Merchandising & Profit Optimization per PHASE_2_SMART_MERCHANDISING.md; inventory, business goals, bounded ranking, confidential cost, plan gating, reports and merchant guide (owner-approved Phase 2 scope; no MVP implementation)
 - [ ] P3-01 — Visual/semantic search and predictive models (new design/review)
 - [ ] P3-02 — Eligible checkout/thank-you extensions and approved discounts (new design/review)
 

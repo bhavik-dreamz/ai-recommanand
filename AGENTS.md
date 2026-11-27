@@ -76,6 +76,8 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 
 - Read docs/WIDGET_TEMPLATE_BUILDER.md before widget/design work. Treat dynamic tags as typed component IDs, not interpolated HTML. Never accept or serve merchant HTML, JS, Liquid or raw CSS, never use innerHTML/eval for template rendering. Use fixed extension assets and validated structured data. Validate market price/variant, eligibility, tenant, plan and version; keep preview no-telemetry. Update token registry, merchant guide and search mappings in same PR.
 
+- P2-04 Smart Merchandising is approved Phase 2 scope only; read docs/PHASE_2_SMART_MERCHANDISING.md before implementation. Do not add to MVP, expand scopes prematurely, disclose cost/margin to shoppers or send them to external AI. Enforce relevance floor, hard eligibility, capped boost and verified merchant permissions; update search and merchant documentation.
+
 ## Definition of done
 
 Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.

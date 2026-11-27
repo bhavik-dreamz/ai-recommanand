@@ -51,6 +51,8 @@ Follow ADMIN_SEARCH_AND_DISCOVERY.md. Every new or renamed merchant setting/modu
 
 Every widget element/tag, style or design mode change updates docs/merchant/WIDGET_TEMPLATE_BUILDER.md with exact tag meaning, plan, default/options, missing-data behavior, save/preview and reset; keep typed token/search registries aligned. No merchant code injection instructions.
 
+Phase 2 P2-04 adds merchant/SMART_MERCHANDISING.md; verify business goal labels, threshold defaults, cost permission, missing-data fallback, plan and reset instructions in the same change. Hide draft guide from live Help Center.
+
 ## 4. Automated and manual checks
 
 - CI: Markdown links and known guide/anchor IDs resolve; no duplicate guide IDs; manifest publication state valid; published guides require verification evidence; check setting registry IDs covered by guide mappings as application schemas emerge.

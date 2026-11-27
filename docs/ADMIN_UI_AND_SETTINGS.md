@@ -126,6 +126,10 @@ Implement app-specific search per [ADMIN_SEARCH_AND_DISCOVERY.md](ADMIN_SEARCH_A
 
 See [WIDGET_TEMPLATE_BUILDER.md](WIDGET_TEMPLATE_BUILDER.md) for the visual/advanced design workspace, dynamic product tags, element-level settings, responsive preview, draft/publish and safe downgrade fallback. Generated HTML preview is read-only; runtime layout is typed JSON and trusted extension code. All new fields map to search and help.
 
+## Phase 2: Smart Merchandising
+
+Recommendations > Smart Merchandising (hidden until released), goal picker, data readiness, thresholds, preview before/after, per-widget overrides and eligible profitability report. See PHASE_2_SMART_MERCHANDISING.md. All cost-sensitive views require verified staff access; no shopper disclosure. No MVP work.
+
 ## 9. Admin acceptance checklist
 
 - Every logical page has real loading/empty/error states, mobile and keyboard navigation, tenant verification.

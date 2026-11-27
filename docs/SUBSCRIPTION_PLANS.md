@@ -51,6 +51,8 @@ Pro Max adds meaningful MVP capabilities (custom hybrid weights, compatibility r
 
 Additional proposed feature gates: visual_widget_builder all plans; advanced_widget_templates and advanced_widget_styles (including dynamic gallery and grouping) Pro/Pro Max; reusable_template_library proposed Pro Max Phase 2 only. See WIDGET_TEMPLATE_BUILDER.md. No arbitrary user HTML/JS/CSS/Liquid on any plan. Downgrade preserves advanced template drafts; serve a validated basic preset or pause. Owner approval pending for allocation.
 
+Phase 2 Smart Merchandising (P2-04, approved for future scope, plan allocation proposed): Free balanced existing ranking; Pro/Pro Max conversion/AOV, inventory-aware, new arrival, overstock and slow-selling goals; Pro Max estimated margin, custom per-widget goals/weights and profitability reports. No external API required. Do not advertise until implemented, tested and commercial terms approved. See PHASE_2_SMART_MERCHANDISING.md.
+
 ## 3. Included limits and quota semantics
 
 | Resource | FREE | PRO | PRO_MAX |

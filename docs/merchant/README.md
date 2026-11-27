@@ -16,6 +16,8 @@
 
 - [Widget visual and advanced template builder](WIDGET_TEMPLATE_BUILDER.md) — dynamic tags, design controls, preview and publishing (planned; T12).
 
+- [Smart Merchandising](SMART_MERCHANDISING.md) — business goals, inventory and estimated margin settings (Phase 2 planned; not released).
+
 ## Quick start (once released)
 
 1. Install the app from its approved listing and open it inside Shopify admin.

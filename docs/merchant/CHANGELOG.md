@@ -17,3 +17,7 @@ No released features yet. All existing guides are planned drafts. Do not present
 ## Release note format (append after verified release)
 
 Version / date / affected plans / what's new / what changed in settings / migration or merchant action required / known limitations / links to updated guides. Mark preview or phased rollout explicitly. Do not claim availability before deployment and feature eligibility are verified.
+
+## Planned Phase 2 (not released)
+
+- Smart Merchandising & Profit Optimization (P2-04): approved future scope. Plan allocation and exact defaults proposed; no availability claim.
