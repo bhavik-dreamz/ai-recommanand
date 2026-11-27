@@ -45,6 +45,10 @@ Modular documents are the editable source of truth; PROJECT_SPEC.md is a combine
 
 - [Phase 3: Smart Customer Segmentation & Audience Builder](docs/PHASE_3_CUSTOMER_SEGMENTATION.md) — approved future scope; not MVP/Phase 2.
 
+## Separate project proposal: SaaS Control Center
+
+- [Independent multi-database management portal](docs/platform/PROJECT_SPEC.md) — database-first plan for monitoring multiple apps, separate from the recommendation MVP. [Connector design](docs/platform/DATABASE_CONNECTORS.md), [operator guide](docs/platform/OPERATOR_GUIDE.md), [task roadmap](docs/platform/TASKS.md). Planning handoff only; intended for its own private repository and deployment.
+
 ## Build with Claude Code or Codex
 
 Clone repo, open root, start coding agent, and prompt: "Read AGENTS.md, PROJECT_SPEC.md and docs/TASKS.md. Implement T01 only, verify the scaffold and stop before T02." Do not build every feature in one turn. Use a Shopify developer account, development store, supported CLI/Node and local PostgreSQL. User must complete credentials/login and later commercial decisions. Never commit secrets or real customer data.
