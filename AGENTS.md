@@ -1,0 +1,59 @@
+# Instructions for coding agents
+
+## Mission and current state
+
+Build a public, multi-tenant Shopify product recommendation app in small, verified increments. This repository currently contains design documents only. Do not assume any feature is implemented.
+
+## Required reading order
+
+- README.md
+- shopify-ai-recommendation-app.md (scope and original logical schema)
+- docs/ARCHITECTURE.md (implementation boundaries)
+- docs/TASKS.md (ordered work and completion criteria)
+- docs/STEP_05_CUSTOMER_TRACKING.md when implementing tracking.
+
+If requirements conflict, identify the conflict. Prefer the latest approved implementation document over the historical baseline for implementation details. Never silently change the product scope. Record material decisions in docs/decisions/NNNN-short-name.md.
+
+## Workflow
+
+1. Inspect repository status, existing files, package scripts, lockfile, and current task.
+2. Select only the requested task, or first unchecked task whose dependencies are complete. Summarize plan and intended file changes.
+3. Verify Shopify API names, permissions and template conventions against official documentation and installed SDK types. Do not invent APIs. Pin a supported stable API version.
+4. Implement the smallest complete vertical slice. Preserve existing scaffold and user changes. Do not generate unrelated features, rewrite the stack, or restructure working code.
+5. Add unit and integration tests for the change. Run actual available checks; report commands, pass/fail/blocked status, and remaining risks. Do not fabricate results.
+6. Update docs/TASKS.md only after acceptance criteria pass; mark blocked items explicitly. Document migrations and setup changes.
+7. Present a short change summary, test results, and next task. Commit only when asked or explicitly authorized; never force-push or deploy without approval.
+
+## Coding conventions
+
+- TypeScript strict mode; use the generated React Router template and its supported Shopify admin UI components.
+- Keep routes thin; validate input at the boundary; place domain logic in services and queries in repositories.
+- Mark server-only modules with .server.ts or the scaffold's equivalent. Never import Prisma, secrets or Admin API clients into browser or extension bundles.
+- Use runtime schemas (e.g. Zod, after dependency approval) and inferred types. Avoid unchecked casts and any.
+- Prisma migrations are versioned and reviewed. Never reset a shared database or use destructive migrations without explicit approval.
+- Use Decimal for money, UTC timestamps, Shopify GIDs as strings. Do not guess IDs from variant/product relationships.
+- Use structured error codes, sanitized logs, bounded retries, and idempotent jobs.
+- Use test fixtures containing fictional IDs and products only. Never commit .env, merchant tokens, customer records or raw telemetry.
+
+## Non-negotiable tenant isolation and privacy
+
+- All store-owned records have shop_id; tenant context comes from authenticated Shopify admin/webhook/app proxy requests, never arbitrary body or query input.
+- A browser event is an untrusted observation. A public pixel installation identifier or signed capability is not proof of shopper identity or genuine activity. Limit it to write-only telemetry for one tenant and protect against abuse; never let it authorize reads or purchases.
+- Scope every database operation to the verified tenant; enforce composite uniqueness and foreign keys. Test cross-tenant attacks.
+- Verify Shopify webhook signatures using official authentication helpers before parsing or processing; use duplicate-safe inbox processing.
+- Gate tracking by merchant settings and actual Shopify privacy permissions. No tracking before permission, no fingerprinting, no raw personal data in analytics. Do not use a client-provided customer ID as identity proof.
+- Implement uninstall and mandatory data request/redaction workflows before production. Ensure cache invalidation and retention cleanup.
+- Use app proxy authentication for storefront reads; Shopify session tokens for admin requests. Check Shopify network declarations and security review requirements.
+- Order data and revenue are authoritative only after verified Shopify server-side reconciliation.
+
+## Architecture rules
+
+- Preserve modular monolith; no microservices, Redis, vector DB or external model calls until task requires them.
+- PostgreSQL is source of truth. Background jobs are durable, bounded, idempotent, tenant-scoped.
+- Recommendations degrade to contextual or catalog-only results when history or consent is unavailable.
+- Do not expose personalized responses through shared public caches.
+- Never send customer activity or personal data to an AI provider without an explicitly approved design and appropriate permissions.
+
+## Definition of done
+
+Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.
