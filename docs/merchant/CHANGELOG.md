@@ -25,3 +25,7 @@ Version / date / affected plans / what's new / what changed in settings / migrat
 - Smart Recommendation Campaign Manager (P2-05): approved Phase 2 future scope; not released.
 
 - Smart Product Bundles & Mix-and-Match (P2-03A): approved Phase 2 scope; not released. P2-03B retains A/B testing and attribution.
+
+## Planned Phase 3 (not released)
+
+- Smart Customer Segmentation & Audience Builder (P3-03): approved future scope; proposed access and limits subject to verification.

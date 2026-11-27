@@ -138,6 +138,10 @@ Recommendations > Campaigns (hidden until released): list/calendar status, six-s
 
 Recommendations > Smart Bundles (hidden until released): configuration list, fixed/customized eligibility, six-step builder, group rules, compatible product suggestions, actual Shopify publication/discount state, preview and reports. See PHASE_2_SMART_BUNDLES.md. No arbitrary code, automatic paid extras or false discount claims.
 
+## Phase 3: Smart Customer Audiences
+
+Recommendations > Audiences (hidden until released): preset/custom rule wizard, data readiness, aggregate preview, priority/assignment, contextual fallback, privacy and plan gates, aggregate performance. See PHASE_3_CUSTOMER_SEGMENTATION.md. No individual customer dashboard, unapproved identity linking, external AI or price changes.
+
 ## 9. Admin acceptance checklist
 
 - Every logical page has real loading/empty/error states, mobile and keyboard navigation, tenant verification.

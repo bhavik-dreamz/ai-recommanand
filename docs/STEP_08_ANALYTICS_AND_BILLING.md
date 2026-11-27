@@ -46,6 +46,8 @@ Phase 2 P2-05: add campaign/version dimensions to existing deduplicated attribut
 
 Phase 2 P2-03A: bundle/version dimensions and authoritative order parent/component reconciliation, actual discount allocation, no double counting, verified attribution or unavailable, estimated gross margin only with authorized valid data. See PHASE_2_SMART_BUNDLES.md. P2-03B separate experiment design.
 
+Phase 3 P3-03: aggregate audience/version reports with coverage, overlap and small-cell/differencing protection; verified attribution or unavailable, no individual profiles or raw member exports. See PHASE_3_CUSTOMER_SEGMENTATION.md. Required authorized data access/privacy remain all plans.
+
 ## 8.5 Tests and acceptance
 
 Duplicate exposure/click/order, invalid references, expired window, multiple widgets, multiple currencies, refund/cancel/partial refund, order without pixel, consent withdrawal/deletion, no linkage, timezone boundary, DST, zero denominator, replayed aggregates, two-shop access, billing sandbox/free/upgrade/downgrade/cancel/frozen/unverified, direct endpoint entitlement bypass, reinstall. Verify merchant plan flow in dev store with supported test methods; no actual charges. Document financial metric definitions in UI and README.

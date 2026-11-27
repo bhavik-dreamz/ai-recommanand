@@ -57,6 +57,8 @@ P2-05 requires merchant/CAMPAIGNS.md with verified schedule/timezone, overlap, t
 
 P2-03A requires merchant/SMART_BUNDLES.md: exact group/quantity settings, Shopify eligibility, discount conditions, publication state, actual cart/checkout verification, pause/reconciliation, plan caps and troubleshooting. Update search registry and release notes when shipped.
 
+P3-03 requires merchant/CUSTOMER_AUDIENCES.md with verified audience definitions, unknown/consent fallback, rules, plan caps, assignment, aggregate reporting and pause/deletion instructions. Update search and release notes after verified release.
+
 ## 4. Automated and manual checks
 
 - CI: Markdown links and known guide/anchor IDs resolve; no duplicate guide IDs; manifest publication state valid; published guides require verification evidence; check setting registry IDs covered by guide mappings as application schemas emerge.

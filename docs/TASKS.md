@@ -46,6 +46,7 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 - [ ] P2-05 — Smart Recommendation Campaign Manager per PHASE_2_CAMPAIGN_MANAGER.md; schedules, overlap resolution, widget overrides, entitlements, attribution, search/help and testing (owner-approved Phase 2 scope; no MVP implementation)
 - [ ] P3-01 — Visual/semantic search and predictive models (new design/review)
 - [ ] P3-02 — Eligible checkout/thank-you extensions and approved discounts (new design/review)
+- [ ] P3-03 — Smart Customer Segmentation & Audience Builder per PHASE_3_CUSTOMER_SEGMENTATION.md; rule engine, verified identity/consent, audience assignment, aggregate reports, entitlements, search/help and privacy tests (owner-approved Phase 3 only)
 
 ## Work breakdown and required documents
 

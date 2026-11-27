@@ -57,6 +57,8 @@ Phase 2 P2-05 Campaign Manager (owner-approved future scope, allocation proposed
 
 Phase 2 P2-03A Smart Bundles (owner-approved future scope, allocation proposed): Free no advanced bundles; Pro 10 enabled active/scheduled configurations, native fixed bundles, reviewed smart suggestions, supported discounts and basic analytics; Pro Max 50 plus eligible customized mix-and-match, advanced compatibility and reports, P2-04 profit optimization where available. MVP FBT unchanged. Shopify platform plan/capabilities separate from app subscription. See PHASE_2_SMART_BUNDLES.md; do not advertise before verified release.
 
+Phase 3 P3-03 Smart Customer Segmentation (owner-approved future scope, allocation proposed): Free contextual baseline/no audience config; Pro 5 enabled preset audiences, widget assignment and basic aggregate reports; Pro Max 25 plus custom rules, VIP/spend/discount engagement, advanced reports and eligible campaign integration. Existing quotas apply; protected data access, consent and verified identity are separate prerequisites. No advertising, automatic price changes or external AI. See PHASE_3_CUSTOMER_SEGMENTATION.md. Hide until shipped and commercial terms approved.
+
 ## 3. Included limits and quota semantics
 
 | Resource | FREE | PRO | PRO_MAX |

@@ -82,6 +82,8 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 
 - P2-03A Smart Bundles is approved Phase 2 only; read docs/PHASE_2_SMART_BUNDLES.md. Use native Shopify fixed/customized bundle primitives and supported discount mechanisms; validate untrusted cart selections and actual pricing, respect platform capability and other apps, no automatic optional paid items or raw code. Verify resource lifecycle/downgrade, actual cart/checkout and merchant docs. P2-03B experiment design separate.
 
+- P3-03 Smart Customer Segmentation is approved Phase 3 only; read docs/PHASE_3_CUSTOMER_SEGMENTATION.md. Require verified tenant subject identity, approved data and applicable live consent; unknown is not a first-time customer. No fingerprinting, sensitive trait inference, cross-shop profiles, external AI on customer data, shopper-visible membership or unauthorized price changes. Use bounded typed rules, contextual fallback, deletion propagation and aggregate privacy protections. Update merchant guide and search mapping.
+
 ## Definition of done
 
 Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.

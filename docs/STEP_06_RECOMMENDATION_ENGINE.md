@@ -81,6 +81,8 @@ Cache only contextual candidates initially with key shopId + widgetVersion + alg
 
 - P2-03A Smart Bundles: bounded compatible candidate sets, merchant-reviewed publication, native fixed/customized bundle primitives, authoritative Shopify pricing and cart validation. See PHASE_2_SMART_BUNDLES.md. Existing MVP FBT groups unchanged. P2-03B retains separate A/B and attribution work.
 
+- P3-03 audience builder: typed first-party commerce/interest rules, verified permitted subject binding, deterministic audience override, contextual unknown fallback and no audience labels in shopper response. See PHASE_3_CUSTOMER_SEGMENTATION.md; Phase 3 only.
+
 ## 6.8 Verification
 
 Unit fixtures: empty catalog, one product, duplicate tags, missing price, wrong currency, known FBT counts and asymmetry, cancelled/refunded order, incompatible accessories, manual exclusion vs pin, all-zero weights, cold start, no consent, cart duplicates, out of stock, deterministic ordering and fallback labels. Integration: two shops with same GIDs, job retries/rebuild, deletion/invalidation, concurrent catalog updates, market eligibility, API latency. Offline evaluate precision@K/recall@K/NDCG using time-split historical interactions (no future leakage), coverage, diversity and popularity bias; metrics only when sample permits. Launch with safe fallback; improve from measured results, not guaranteed revenue.
