@@ -42,6 +42,8 @@ Deployment checklist:
 
 ## 9.4 Shopify App Store readiness
 
+Review ADMIN_UI_AND_SETTINGS.md for premium gates and optional app directory. Keep cross-promotion disabled pending explicit placement/policy review; never promote via storefront/checkout/admin extensions, Sidekick or other-app listing content. Verify standard attribution policy and required merchant access to collected data for every plan. External AI is not required at launch; follow AI_PROVIDER_AND_COSTS.md before any later activation.
+
 Use public distribution, supported GraphQL Admin API, official extensions and Shopify billing. Requirements evolve; verify current App Store checklist before submission. No automatic approval claimed.
 
 - Complete app name/branding and support email, accurate listing title/description/screenshots, plan pricing/trial/limits, clear feature availability, privacy policy/terms/support links and data-handling disclosure.

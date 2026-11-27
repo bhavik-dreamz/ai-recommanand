@@ -41,11 +41,11 @@ All permissions are additive: Pro includes Free; Pro Max includes Pro. Availabil
 | revenue_attribution (verified order linkage required) | No | Yes | Yes |
 | advanced_analytics (widget/strategy/time breakdown) | No | No | Yes |
 | csv_export (aggregate only) | No | No | Yes |
-| hide_app_branding | No | Yes | Yes |
+| optional_standard_attribution_removal (only if permitted; otherwise not offered) | No | Conditional | Conditional |
 | priority_job_processing | No | No | Yes |
 | privacy_security_controls | Yes | Yes | Yes |
 
-Required compatibility checks apply to all plans. Advanced compatibility rules mean merchant-configurable rule authoring, not exclusive access to safety checks. Free uses a subtle optional app attribution only if permitted by current Shopify requirements; branding removal must not remove legal notices or controls. If branding rules do not permit this distinction, omit the branding restriction. MVP widget layouts: grid/carousel and basic styling for all. Free placements: product/home. Pro and Pro Max: product/home/collection/cart, subject to supported themes. Cart drawers, checkout and legacy-theme integrations are not guaranteed.
+Required compatibility checks apply to all plans. Advanced compatibility rules mean merchant-configurable rule authoring, not exclusive access to safety checks. For MVP use only Shopify-permitted standard attribution where applicable; do not use App Name Branding in recommendation widgets unless specific Shopify criteria are met. Do not use attribution to promote other apps. Do not sell branding removal unless current Shopify rules expressly allow the distinction; otherwise hide the feature for every tier. MVP widget layouts: grid/carousel and basic styling for all. Free placements: product/home. Pro and Pro Max: product/home/collection/cart, subject to supported themes. Cart drawers, checkout and legacy-theme integrations are not guaranteed.
 
 Pro Max adds meaningful MVP capabilities (custom hybrid weights, compatibility rule authoring, aggregate reporting/export and higher limits) without depending on paid AI APIs. Semantic embeddings/pgvector, collaborative filtering, A/B testing, enhanced bundles, visual matching, natural-language search and eligible checkout upsells are future features; propose Pro Max access after implementation, cost review and owner approval. Keep flags off and do not list these as included in a live plan until ready.
 
@@ -112,6 +112,8 @@ All rows use tenant-scoped keys and relationships. Monetary values Decimal and c
 Define normalized internal state FREE, ACTIVE, TRIAL (when provider confirms), PENDING, UNVERIFIED, INACTIVE, UNINSTALLED. Map provider responses explicitly; unsupported states -> UNVERIFIED. Trial and active paid entitlements identical for respective plan only while verified. Do not invent a local grace period or independent trial clock. Respect pending changes and provider-defined effective dates.
 
 ## 6. Merchant UI
+
+Follow ADMIN_UI_AND_SETTINGS.md for four feature states, disabled premium fields, tier-specific upgrade links, dismissible optional promotions and hidden ineligible/unreleased features. AI_PROVIDER_AND_COSTS.md specifies no API key or model dependency for MVP; managed external AI is proposed for Pro Max later, merchant BYOK disabled. Required data access/privacy functions stay available all plans.
 
 Add Plans & Billing page with three cards, price/trial from provider, feature comparison, current/effective plan, upcoming plan change, monthly usage progress and reset time, and Shopify-hosted change-plan CTA. Locked widgets/rules show why they are unavailable and a clear optional upgrade action. No dark patterns, automatic upgrades, hidden charges, misleading savings or "unlimited". Notify at usage thresholds within admin; priority support wording is provisional. Report fallback conditions distinctly (no order data, no consent, no verified attribution, not in plan, quota reached). Do not expose shopper browsing data as a billing feature.
 

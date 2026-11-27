@@ -19,6 +19,8 @@ Public multi-tenant Shopify app for product discovery, personalized recommendati
 - [Step 6: Recommendation engine](docs/STEP_06_RECOMMENDATION_ENGINE.md)
 - [Step 7: Storefront and admin](docs/STEP_07_STOREFRONT_AND_ADMIN.md)
 - [Step 8: Analytics and billing](docs/STEP_08_ANALYTICS_AND_BILLING.md)
+- [Merchant admin UI, settings and reports](docs/ADMIN_UI_AND_SETTINGS.md)
+- [AI provider strategy and costs](docs/AI_PROVIDER_AND_COSTS.md) — no API key needed for MVP; managed API later
 - [Subscription plans: Free, Pro and Pro Max](docs/SUBSCRIPTION_PLANS.md) — proposed pricing, feature matrix, usage limits and billing contract
 - [Step 9: Release and operations](docs/STEP_09_RELEASE_AND_OPERATIONS.md)
 

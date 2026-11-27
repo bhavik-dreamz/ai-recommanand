@@ -15,8 +15,8 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 | T09 | Tracking live acceptance | T08 | Two dev stores, network/consent and privacy scenarios pass; evidence |
 | T10 | Order sync and financial reconciliation (permission-gated) | T04,T09 | Approved scope verified or catalog-only fallback explicitly documented; eligible lines, refunds/cancel tested |
 | T11 | Candidate generation, ranking, relationship jobs and fallback | T10 | All Step 6 MVP algorithms unit/integration tested; deterministic, tenant safe, cold-start; no consent -> contextual |
-| T12 | Embedded merchant UI, rules, Theme App Extension, recommendation proxy | T11 | Two themes/stores, market/variant and cart tests, no unsafe identity/price; tracking link spike or contextual fallback |
-| T13 | Analytics, reconciled attribution, Free/Pro/Pro Max Shopify plans, entitlements and quotas | T12 | Metrics accuracy, three-plan feature/limit and lifecycle tests, atomic quotas; revenue unavailable when linkage not verified |
+| T12 | Embedded merchant UI, onboarding/widget wizards, settings, locked premium states, rules, Theme App Extension and proxy | T11 | Two themes/stores, market/variant and cart tests, no unsafe identity/price; tracking link spike or contextual fallback |
+| T13 | Analytics/report center, reconciled attribution, Free/Pro/Pro Max plans, entitlements and quotas | T12 | Metrics accuracy, three-plan feature/limit and lifecycle tests, atomic quotas; revenue unavailable when linkage not verified |
 | T14 | CI, staging/production readiness, App Store submission preparation | T13 | Release checklist and tests pass, approval/hosting/pricing/launch decisions recorded; user authorizes production actions |
 
 ## Progress checklist
@@ -38,7 +38,7 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 
 ## Optional after MVP
 
-- [ ] P2-01 — Product embeddings + pgvector; provider/model/privacy ADR and offline evaluation
+- [ ] P2-01 — Managed product embeddings + pgvector per AI_PROVIDER_AND_COSTS.md; provider/model/privacy/budget ADR and offline evaluation
 - [ ] P2-02 — Collaborative filtering and stronger preference profiles; consent, density and deletion tests
 - [ ] P2-03 — Advanced bundles, A/B testing and attribution improvements
 - [ ] P3-01 — Visual/semantic search and predictive models (new design/review)
@@ -46,7 +46,11 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 
 ## Work breakdown and required documents
 
-T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. T05–T09: STEP_05_CUSTOMER_TRACKING.md. T10–T11: STEP_06_RECOMMENDATION_ENGINE.md. T12: STEP_07_STOREFRONT_AND_ADMIN.md. T13: STEP_08_ANALYTICS_AND_BILLING.md and SUBSCRIPTION_PLANS.md. Enforce plan gates during T05–T12; implement authoritative Shopify reconciliation and quota ledger in T13 (earlier tasks may use typed dev fixtures, not live access). T14: STEP_09_RELEASE_AND_OPERATIONS.md. PROJECT_SPEC.md is a consolidated snapshot for reading offline; modular documents are authoritative for editing. Regenerate master snapshot after meaningful doc updates; do not manually maintain two conflicting specs.
+T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. T05–T09: STEP_05_CUSTOMER_TRACKING.md. T10–T11: STEP_06_RECOMMENDATION_ENGINE.md. T12: STEP_07_STOREFRONT_AND_ADMIN.md, ADMIN_UI_AND_SETTINGS.md, AI_PROVIDER_AND_COSTS.md (local status only). T13: STEP_08_ANALYTICS_AND_BILLING.md, SUBSCRIPTION_PLANS.md and ADMIN_UI_AND_SETTINGS.md reports/upgrade gates. Enforce plan gates during T05–T12; implement authoritative Shopify reconciliation and quota ledger in T13 (earlier tasks may use typed dev fixtures, not live access). T14: STEP_09_RELEASE_AND_OPERATIONS.md. PROJECT_SPEC.md is a consolidated snapshot for reading offline; modular documents are authoritative for editing. Regenerate master snapshot after meaningful doc updates; do not manually maintain two conflicting specs.
+
+## Additional acceptance gates
+
+T12: all primary and secondary pages, complete setting inventory and setup/builder flows; disabled premium fields, hidden ineligible features, no external API key required, cross-tenant and accessible UI tests. T13: report filters, chart/tabular fallback, currency and freshness, mandatory data access on all plans, verified attribution or unavailable, quota and upgrade/downgrade tests. T14: current Shopify review for attribution, promotions and optional Explore Our Apps; keep directory disabled unless approved and owner supplies actual listings. P2-01: explicit budget, secret manager, catalog-only data policy, local fallback, no live calls before authorization. BYOK remains deferred.
 
 ## Task evidence template
 

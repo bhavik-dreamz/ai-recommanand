@@ -52,6 +52,8 @@ Adapt generated files rather than replacing the Shopify scaffold. Names below ar
     STEP_07_STOREFRONT_AND_ADMIN.md
     STEP_08_ANALYTICS_AND_BILLING.md
     SUBSCRIPTION_PLANS.md
+    ADMIN_UI_AND_SETTINGS.md
+    AI_PROVIDER_AND_COSTS.md
     STEP_09_RELEASE_AND_OPERATIONS.md
     TASKS.md
     decisions/
@@ -154,6 +156,10 @@ Review privacy, network declarations, protected data permissions, API limits, bi
 ## Plan entitlement boundary
 
 Use typed Free/Pro/Pro Max feature and usage policy from SUBSCRIPTION_PLANS.md. Verify subscription effective state through Shopify App Pricing and enforce feature/limit gates across admin, storefront, ingestion and jobs. Use tenant-scoped atomic quota ledgers; no billing enforcement blocks privacy or security workflows.
+
+## Admin and AI boundaries
+
+ADMIN_UI_AND_SETTINGS.md defines compact navigation, wizard forms, server-driven feature state, reports and validated settings. Optional Explore Our Apps is hidden by default pending platform review. AI_PROVIDER_AND_COSTS.md defines local-only MVP, optional managed provider adapter later, secret manager, catalog-only inputs and cost budgets. Do not require provider credentials for the local app or accept BYOK in MVP.
 
 ## 7. References
 

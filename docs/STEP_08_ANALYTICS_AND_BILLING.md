@@ -30,6 +30,8 @@ Store recommendation request/item/event refs with bounded retention and version.
 
 ## 8.3 Aggregation and dashboard
 
+See [ADMIN_UI_AND_SETTINGS.md](ADMIN_UI_AND_SETTINGS.md) section 7 for full report inventory, filters, access and presentation. Required merchant access to collected data and privacy requests must not be gated by premium convenience CSV exports.
+
 Use analytics_daily as materialized aggregate, not financial authority. Worker recomputes affected shop/time bucket from deduped events and attribution rows; transactionally upsert unique shop/widget/date/currency. Rebuild after corrections, timezone changes or deletion. Use distinct order counts across widgets at total level (not summing widget orders). Store strategy/version as dimension where needed. All chart filters tenant-scoped and bounded. Show sync freshness, attribution window, missing consent/permissions, sample counts, no-data and incomplete-period states. CSV export optional, aggregate only, authenticated, safe spreadsheet escaping. No customer-level exports MVP.
 
 A/B testing Phase 2: stable consented randomized assignments, eligible population, control and variant, exposure logging, predeclared outcome, sample-size/stopping plan, confidence intervals, guardrails, no cross-store pooling. Observational metrics not equivalent to causal uplift.

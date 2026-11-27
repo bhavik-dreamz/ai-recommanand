@@ -4,6 +4,8 @@ Status: implementation design. Depends on Step 6 ranking and Step 5 privacy/iden
 
 ## 7.1 Merchant onboarding and screens
 
+The detailed canonical merchant UI, navigation, setup and widget wizard, premium visibility, settings inventory and reports are in [ADMIN_UI_AND_SETTINGS.md](ADMIN_UI_AND_SETTINGS.md). Use that design over this earlier summary. Explore Our Apps is conditional and disabled pending review; AI Settings uses local engine by default, see [AI_PROVIDER_AND_COSTS.md](AI_PROVIDER_AND_COSTS.md).
+
 Use supported Shopify embedded app template, authenticated admin routes, Polaris components supported by that template, Shopify navigation and contextual save UX. Every server loader/action verifies admin session and shop; never accept arbitrary shop_id. Use offline access for jobs. Keep all screens usable with incomplete sync and no order approval.
 
 | Screen | Components and states |

@@ -62,6 +62,9 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 
 - Read docs/SUBSCRIPTION_PLANS.md for any gated feature or billing work. Use typed FREE/PRO/PRO_MAX feature and quota catalog; fail closed on unknown paid entitlement. Never trust plan/price from client, bypass quotas, sell unfinished AI features or activate live pricing without owner approval. Privacy/security/deletion remain available on every plan.
 
+- Read docs/ADMIN_UI_AND_SETTINGS.md before merchant UI work; use shared four-state feature gate, disabled premium controls, hidden unreleased/ineligible features, resumable setup and widget builder, accessible reports and validated settings. Required data access/privacy never paywalled. Keep optional Explore Our Apps hidden until policy review and verified owner-provided listings.
+- Read docs/AI_PROVIDER_AND_COSTS.md before AI work. MVP local algorithms must run without OpenAI API key/network. Managed API is Phase 2 only with server-side developer key, approved budget and catalog-only data; no merchant BYOK in MVP, no personal data to provider, no unapproved API calls.
+
 ## Definition of done
 
 Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.

@@ -1,6 +1,6 @@
 # Shopify AI Product Recommendation App — Complete Development Specification
 
-**Version:** 1.1 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
+**Version:** 1.2 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
 
 This consolidated Markdown contains all requirements, logical schema, recommendation algorithms, implementation contracts, privacy controls, release plan and coding-agent instructions. Modular sources in docs/ and the original baseline remain editable sources of truth. Later step-specific decisions supersede earlier historical proposals. All defaults are proposed, not production commitments. Commercial pricing, hosting, protected-data approval and live transport/identity/attribution validation remain open. Start with T01 only.
 
@@ -11,6 +11,8 @@ This consolidated Markdown contains all requirements, logical schema, recommenda
 - Part C — Step 5 tracking
 - Part D — Step 6 recommendation engine
 - Part E — Step 7 storefront and admin
+- Part E1 — Merchant admin UX, settings and reports
+- Part E2 — AI provider and cost strategy
 - Part F — Step 8 analytics and billing
 - Part F1 — Subscription plans: Free, Pro and Pro Max
 - Part G — Step 9 release and operations
@@ -442,6 +444,8 @@ Adapt generated files rather than replacing the Shopify scaffold. Names below ar
     STEP_07_STOREFRONT_AND_ADMIN.md
     STEP_08_ANALYTICS_AND_BILLING.md
     SUBSCRIPTION_PLANS.md
+    ADMIN_UI_AND_SETTINGS.md
+    AI_PROVIDER_AND_COSTS.md
     STEP_09_RELEASE_AND_OPERATIONS.md
     TASKS.md
     decisions/
@@ -544,6 +548,10 @@ Review privacy, network declarations, protected data permissions, API limits, bi
 #### Plan entitlement boundary
 
 Use typed Free/Pro/Pro Max feature and usage policy from SUBSCRIPTION_PLANS.md. Verify subscription effective state through Shopify App Pricing and enforce feature/limit gates across admin, storefront, ingestion and jobs. Use tenant-scoped atomic quota ledgers; no billing enforcement blocks privacy or security workflows.
+
+#### Admin and AI boundaries
+
+ADMIN_UI_AND_SETTINGS.md defines compact navigation, wizard forms, server-driven feature state, reports and validated settings. Optional Explore Our Apps is hidden by default pending platform review. AI_PROVIDER_AND_COSTS.md defines local-only MVP, optional managed provider adapter later, secret manager, catalog-only inputs and cost budgets. Do not require provider credentials for the local app or accept BYOK in MVP.
 
 #### 7. References
 
@@ -863,6 +871,8 @@ Status: implementation design. Depends on Step 6 ranking and Step 5 privacy/iden
 
 #### 7.1 Merchant onboarding and screens
 
+The detailed canonical merchant UI, navigation, setup and widget wizard, premium visibility, settings inventory and reports are in [ADMIN_UI_AND_SETTINGS.md](ADMIN_UI_AND_SETTINGS.md). Use that design over this earlier summary. Explore Our Apps is conditional and disabled pending review; AI Settings uses local engine by default, see [AI_PROVIDER_AND_COSTS.md](AI_PROVIDER_AND_COSTS.md).
+
 Use supported Shopify embedded app template, authenticated admin routes, Polaris components supported by that template, Shopify navigation and contextual save UX. Every server loader/action verifies admin session and shop; never accept arbitrary shop_id. Use offline access for jobs. Keep all screens usable with incomplete sync and no order approval.
 
 | Screen | Components and states |
@@ -955,6 +965,202 @@ Two dev stores with different themes, mobile/desktop, supported app block and ed
 
 References: https://shopify.dev/docs/apps/build/online-store/theme-app-extensions ; https://shopify.dev/docs/apps/build/online-store/app-proxies ; https://shopify.dev/docs/api/ajax/reference/cart ; https://shopify.dev/docs/api/checkout-ui-extensions/latest ; https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements .
 
+---
+
+## Part E1 — Merchant admin UX, settings and reports
+
+### Merchant admin UX, configuration and reporting specification
+
+Status: design only; implements T12/T13 refinements. No screens or functional code exist. This document supersedes the earlier illustrative navigation and settings inventory. Use the generated Shopify App Home framework, current supported Polaris components and App Bridge, not a separate login or imitation Shopify shell.
+
+#### 1. Navigation and page map
+
+Use compact primary navigation within Shopify, with secondary tabs and breadcrumbs/back actions for related routes. Proposed logical route paths; adapt to actual generated routing. Home is default. All pages verify admin auth and shop; server returns effective plan, permissions and feature readiness. No arbitrary tenant identifiers.
+
+| Primary | Secondary page / logical route | Main content | Plan |
+|---|---|---|---|
+| Home | /app | Setup progress, KPI cards, widget status, catalog freshness, one contextual suggestion | All |
+| Home | /app/setup | Guided resumable onboarding | All |
+| Recommendations | /app/recommendations | Strategy library, reason labels, product preview | All; strategy gates |
+| Recommendations | /app/recommendations/catalog | Products & catalog; search, status, sync, exclusions | All |
+| Recommendations | /app/recommendations/insights | Aggregate customer interests and behaviour; no individual identity feed | Pro; advanced Pro Max |
+| Recommendations | /app/recommendations/combinations | FBT, complementary, compatibility and manually matched pairs | Pro; advanced rules Pro Max |
+| Recommendations | /app/recommendations/rules | Exclusions, pins, boost, price/category restrictions, automation | Free exclusions; Pro rules; Pro Max advanced |
+| Widgets | /app/widgets | List, create, edit, duplicate, activate, pause, archive, theme instructions | All; limits |
+| Widgets | /app/widgets/new | Step-by-step widget builder | All |
+| Widgets | /app/widgets/:id | Settings, preview, theme placement, performance | All; ownership and limits |
+| Analytics | /app/analytics | Overview, date/currency filter, metrics | All |
+| Analytics | /app/analytics/widgets | Per-widget reports | Basic summary all; advanced Pro Max |
+| Analytics | /app/analytics/products | Recommended product performance | Pro Max |
+| Analytics | /app/analytics/funnel | Impression/click/cart/verified attribution funnel | Pro; advanced segmentation Pro Max |
+| Analytics | /app/analytics/insights | Rule-based actionable suggestions | Pro; advanced Pro Max |
+| Analytics | /app/analytics/export | Aggregate CSV export, export history | Pro Max |
+| Settings | /app/settings | General, recommendation defaults, display, privacy, sync, integrations | All, contextual gates |
+| Settings | /app/settings/ai | Algorithm controls and external AI readiness | All status; custom weights Pro Max |
+| Settings | /app/billing | Current plan, usage, comparison, hosted plan selection | All |
+| Settings | /app/support | Help, setup docs, contact, diagnostics and deletion information | All |
+| Settings | /app/explore-apps | Other developer apps, optional directory | Hidden until policy and owner review |
+
+Use actual installed UI components (page/section/card, tables, fields, badges, banners, tabs, pagination, confirmation, save bar, modal only on action). Responsive one-column stacking on small widths, readable typography, contrast, labeled controls, keyboard focus, descriptive errors, accessible charts with tabular fallback. Brand app independently; do not imitate Shopify or Sidekick. No fake performance data in live views. Mock previews explicitly labeled. Reuse custom components inside supported Shopify design language; do not override Shopify admin global CSS, inject arbitrary HTML/CSS/JS or build a competing shell.
+
+#### 2. Reusable UI architecture
+
+Proposed app/components/admin/: PageHeader, SettingsSection, FormField, EmptyState, InlineError, LoadingState, ConfirmDialog, SaveBarAdapter, PlanBadge, FeatureGate, UpgradeLink, SetupChecklist, MetricCard, UsageMeter, FilterBar, ReportTable, ChartWithTable, WidgetPreview, StatusIndicator, SyncStatus. Reuse generated routing/auth. Design tokens use supported Shopify components; custom storefront design isolated from merchant admin. Localize UI via translation keys; English initially. Number, date, time and currency formatting uses shop context, never mixes currency totals.
+
+Every page must support loading, success, no data, error, permission missing, disabled, stale data and plan-lock states as applicable. Preserve unsaved edits when validation fails. Save with optimistic version and conflict resolution. Destructive operations require confirmation. Prefer inline errors; retry only safe actions. Use real accessibility testing, not just component labels.
+
+#### 3. Premium visibility and upgrade suggestions
+
+Use one shared server policy resolveFeatureState(feature, verifiedShop, plan, prerequisites): AVAILABLE, LOCKED_PLAN, NEEDS_SETUP, HIDDEN. If unimplemented, platform-ineligible (including Shopify Plus-only feature for non-Plus), disabled by owner/review or incompatible surface, HIDDEN takes precedence. If implemented and platform-eligible but current plan lacks feature, show clear disabled form/option with required Pro or Pro Max label and a separate intentional "View Pro plans"/"Upgrade to Pro Max" link. No functional interaction with locked control, no save-then-surprise gate. If plan is sufficient but missing consent/order permission/theme setup, show NEEDS_SETUP with relevant action or fallback, never mislabel as an upgrade requirement. On unknown subscription state, deny paid functionality and show verification pending.
+
+Examples: Free merchant opens FBT -> read-only sample preview and Pro CTA; Pro merchant opens custom weighting -> disabled sliders with Pro Max explanation; no external AI provider -> advanced AI switch hidden until released; quota reached -> reset date plus optional plan comparison, not claim that upgrade guarantees sales. Upgrade flows use Shopify App Pricing only; never automatically charge. Do not advertise unbuilt features. No forced upgrade popup, repeated dismissed marketing, artificial countdown, guilt copy or guaranteed revenue. Persistent plan comparison and contextual locked labels are not transient promotions; separate optional promotional banner dismissals persisted per merchant/admin user where supported, not shared shopper identifiers. Never re-show same or substantially similar dismissed promotion; no auto-open modal. All mandatory privacy/security/access-to-own-data functions free.
+
+Shared server entitlements enforce actual features on loaders, actions, storefront APIs, background jobs and exports; client rendering never grants access. Test direct endpoint bypass, plan downgrade, expired verification, conflicting feature flags and quota reset. See SUBSCRIPTION_PLANS.md.
+
+#### 4. Getting Started wizard
+
+Persist completed steps from verified state; resumable, skip optional steps, no false completion. Do not require extra login or API key. On install show an honest setup checklist.
+
+1. Welcome and goals: choose product discovery, cross-sell, AOV or personalization as preferences (not guaranteed outcomes); confirm current plan.
+2. Catalog connection: check scopes, sync progress (products/variants, last run, errors, retry), no manual catalog upload required.
+3. Optional data access: show order permission and its purpose; if unavailable, offer catalog-only setup. Explain privacy and tracking separately.
+4. Optional customer tracking: explicit merchant enable, pixel provision/check, actual development-store privacy test status, no forced shopper consent; disable option remains.
+5. Create first widget: choose allowed strategy; show premium options clearly locked; default Free related products.
+6. Configure design/placement: choose widget name, heading, layout and product count; show responsive preview.
+7. Activate theme: use supported theme-editor deep link; choose theme, add app block, save in Shopify; return and verify where supported; otherwise ask merchant to confirm actual placement. No direct theme code changes.
+8. Test and finish: sample product, eligibility, visible widget, mobile check, privacy and data status, first real event only if permitted. Show analytics pending until real data. Optional plan comparison, not forced.
+9. Return to dashboard: show remaining optional tasks and help. Reinstall/plan change must not restart completed setup needlessly.
+
+#### 5. Complete widget builder wizard
+
+Step 1 Basics: internal name, widget type, placement (home/product/collection/cart based on plan and theme), enabled state (draft by default), eligible widget key. Step 2 Algorithm: strategy, fallback strategy and honest fallback heading, source product/context, ranking mode (default, Pro Max custom weights with normalized total), select matching/compatibility rules. Step 3 Targeting: included/excluded collections and products, minimum/maximum same-currency price filter, eligible markets/locale if implemented, skip current product/cart, compatibility, pin/boost as plan permits. Step 4 Layout: grid/carousel, desktop/mobile columns, 2–plan cap items (Free max 4), gap, card radius, image ratio, image/title visibility, localized price, optional add-to-cart, variant handling, arrows, alignment, heading text, approved color inputs. Use constrained CSS variables; no arbitrary CSS/JS/HTML in MVP. Hide unavailable products is always enforced. Step 5 Preview: desktop/mobile/tablet, sample real eligible product selection or labeled fake fixture, preview mode emits no shopper telemetry, empty/error/loading views, plan limit warnings. Step 6 Publish: validate all constraints, save version, activate configuration if within cap, open theme editor, confirm merchant placement and allow pause. Publishing config does not imply block installed. Version rollback via saved previous safe config optional later; preserve settings on downgrade. Separate widget appearance from algorithm config and merchant theme overrides; explicit precedence defaults < widget < allowed block override. Keep server-enforced limits.
+
+#### 6. Settings inventory (all sections)
+
+| Section | Controls / fields |
+|---|---|
+| General | Shop display name read-only from Shopify, timezone default shop, locale, supported report currency presentation, application enable/pause, setup checklist status |
+| Recommendation defaults | Default eligible strategy, fallback strategy/heading, default item count, current-product/cart exclusion, duplicate/category diversity, popularity window (bounded presets), contextual fallback |
+| AI and ranking | Mode status (local heuristic / external available later), default weight summary, custom weights Pro Max, candidate/recompute status, explanation of reason codes, semantic enhancement toggle only when implemented/eligible |
+| Product filters | Excluded products/collections, include constraints, tags/categories, same-currency price bounds, availability/published enforced, gift-card treatment, eligibility test |
+| Combinations | Minimum FBT evidence threshold (bounded safe preset; never allow no evidence), manual pairs, compatible model/size rules, max combination items, no automatic paid additions |
+| Personalization | Merchant allow/disable, actual privacy permission status, history window limited by retention/plan, recently viewed controls, consent fallback, no fingerprinting |
+| Widget defaults | Heading, fallback heading, layout, desktop/mobile columns, image aspect ratio, spacing, rounded corners, title/price/cart display, safe theme colors, typography inherit, accessibility defaults |
+| Storefront activation | App block placement, theme editor links, status verified/unknown, storefront preview, per-widget pause, troubleshooting |
+| Tracking and privacy | Tracking enable, pixel status, last event, allowed purposes, retention days (max plan and legal/platform limits), revoke/disable, data access/export and deletion workflows, link to privacy policy; these controls never paywalled |
+| Catalog and order sync | Catalog totals and status, last successful sync, job progress/error code, supported resync action with cooldown, approved scopes/order availability, no protected data in diagnostics |
+| Analytics | Report date range defaults, currency, attribution definition/window (7 days default; changes versioned, not retroactively invented), timezone, comparison mode, freshness; advanced filters plan-gated |
+| Plans and usage | Effective/pending plan, verified status, widget and rule caps, monthly request/event meters, reset time, upgrade/downgrade, provider-hosted billing |
+| Notifications | Optional merchant admin notices for sync errors, usage thresholds, setup status; no shopper marketing email. Email channel deferred until sender, opt-in and support policy approved |
+| Integrations | Shopify native status, provider mode availability, external AI data disclosure and opt-in if released; merchant BYOK hidden MVP; no API secret displayed |
+| Help and data | Documentation, contact, sanitized support diagnostic reference, merchant data access, mandatory privacy request status, uninstall instructions |
+| Explore Our Apps | Hidden by default; optional policy-approved directory only, see section 8 |
+
+All forms have explicit defaults, validation and reset-to-default for safe non-destructive settings. Persist shop_settings typed columns for safety-critical toggles, schema-versioned validated JSON for presentation/defaults; never trust arbitrary JSON. Add shop_settings.version and updated_at, onboarding_progress, merchant_notice_dismissals (tenant and admin user where supported), widget configuration versions, optional consented external AI settings later. Do not use merchant-facing settings to control platform-wide secrets or developer feature flags. Privacy withdrawal, uninstall and redaction override enablement and plan.
+
+#### 7. Analytics and reporting center
+
+Build on STEP_08_ANALYTICS_AND_BILLING.md metric definitions and authoritative attribution. No mock values in real dashboard. Default last 7 days Free, last 30 Pro/Pro Max; allowed lookback 7/30/90. Use current shop timezone and currency grouping, comparison to previous equal period only when available, fresh-through timestamp, data completeness/permission/consent note. Date filters and exports enforce limits server-side, avoid silently truncating ranges. No causal claims. Zero vs unavailable distinct.
+
+| Report | Columns/cards and visualizations | Access |
+|---|---|---|
+| Overview | Impressions, clicks, CTR, attributed cart signals if supported; trend lines, enabled widgets | All basic |
+| Revenue | Verified attributed orders, units, net line revenue, click-to-order rate, refunds; line chart, currency selector | Pro+ when linkage verified |
+| Widget report | Name, placement, strategy, exposures, clicks, CTR; advanced conversion/revenue by widget, comparison and sorting | Basic all; advanced Pro Max |
+| Product report | Product/variant (as eligible), recommendation exposures, clicks, net attributed units/revenue, top recommended items | Pro Max |
+| Funnel | Impressions, clicks, cart signals, orders; distinct linked cohort only when verifiable; otherwise separate stage counts without false funnel conversion | Pro+ |
+| Customer insights | Aggregated category/price-band interests, recent popular products, session-level aggregate signals, no raw visitor timeline; suppress low sample cells (proposed <10 distinct sessions) | Pro+ |
+| Algorithm report | Strategy, algorithm version, fallback rate, sample coverage, CTR, attribution where valid, no fabricated quality or uplift | Pro Max |
+| Data health | Catalog/pixel/order sync status, permission, accepted/rejected aggregate counts, freshness and quota | All |
+| Actionable insights | Deterministic suggestions e.g. enable a product-page widget if none, insufficient evidence for FBT, fix unavailable products, quota 80%, review weak widget after minimum sample; show underlying metric | Pro+; operational essentials all |
+| Export | Download aggregate CSV with filters, date, currency, metric definition and freshness, formula injection prevention, bounded rows/rate | Pro Max (convenience export only) |
+
+Data access obligation is separate from premium convenience exports: provide merchant access to their collected data via secure authenticated data access workflow or approved mechanism on every plan as applicable under Shopify requirements; customer data requests/redaction remain free. Design and verify access mechanism before submission, minimize direct identifiers, never expose another tenant. No premium gating on required access or privacy rights.
+
+Report API: authenticated GET /app/analytics?report=...&from=...&to=...&currency=...&widget=...&sort=...&cursor=... (logical). Validate date, report, sort and filters; tenant-scoped queries; return {range, currency, updatedThrough, completeness, metrics, series, rows, nextCursor}. CSV generated server-side, escape formula prefixes, no untrusted formulas/HTML, no customer IDs in aggregate export. For large export use durable job and short-lived authenticated download, auto-delete; no public URLs. Incomplete attribution displays unavailable, not zero. Distinct order totals not sum of widget counts. See billing/analytics document for dedup and financial rules.
+
+#### 8. Explore Our Apps — conditional directory
+
+Owner wants a page to list their other products/projects. No app names or listing URLs supplied; do not invent them. Candidate location is a user-initiated page inside our own embedded App Home, not an admin UI extension. Shopify explicitly restricts cross-promotion in theme extensions/storefront blocks, admin UI blocks/actions/links, checkout and Sidekick extensions, and references to other apps in App Store listing content. General Built for Shopify promotion guidance requires dismissibility and avoids pressure; this does NOT establish blanket approval for our directory. Obtain current policy/reviewer confirmation before enabling; default developer flag exploreAppsEnabled=false in all environments except local synthetic preview. Hide navigation and route (404) when disabled. Do not submit a hidden unreviewed live feature as a way around review; disclose and review before activation.
+
+If permitted, show opt-in directory under Settings/Help (or link to developer's approved external portfolio if allowed). Each verified listing entry has name, icon (owned rights), short factual description, category, actual approved Shopify App Store listing URL, published status and display order. Use deployment-owned allowlist (not merchant-editable HTML/URL); validate https apps.shopify.com host and approved paths, no referral identifiers/customer data, no automatic install, no deceptive ranking or fake reviews. Cards have explicit "View app listing" link only; merchant chooses to leave/open listing. No embedded cross-app login, store data sharing, automatic install, external purchase or unrelated service promotion. If directory disallowed, omit entirely and use approved separate developer marketing surfaces outside app. Optional promotion banners dismissible permanently for same/similar content. No promotions shown to shoppers.
+
+#### 9. Admin acceptance checklist
+
+- Every logical page has real loading/empty/error states, mobile and keyboard navigation, tenant verification.
+- Setup and builder resume, validation, preview without telemetry, safe theme activation and downgrade.
+- Locked feature labelled and visually/functionally disabled; required tier explicit, upgrade intentional, unsupported hidden; direct API tests.
+- All settings have defaults and schema validation, protected toggles cannot be overwritten by presentation JSON; changes invalidate caches.
+- Report arithmetic, range caps, missing data, currency/timezone, low sample suppression, safe CSV, mandatory data access for all.
+- Dismissed promo stays dismissed; Explore Apps absent until verified approval and populated actual links.
+- No API credentials in merchant-facing UI, no unsupported external AI mode advertised; fallback works without API.
+- Verify current Shopify App Home/Polaris components, current review and Built for Shopify guidance before release.
+
+References (checked 2026-11-27): https://shopify.dev/docs/apps/design/app-structure ; https://shopify.dev/docs/apps/launch/built-for-shopify/requirements ; https://shopify.dev/docs/apps/launch/shopify-app-store/app-store-requirements ; https://shopify.dev/changelog/posts/updated-online-store-promotion-app-store-requirement ; https://shopify.dev/docs/apps/launch/billing/shopify-app-pricing/redirect-plan-selection-page .
+
+---
+
+## Part E2 — AI provider and cost strategy
+
+### AI provider strategy — local recommendation engine, managed OpenAI, optional future BYOK
+
+Status: design. Owner asked whether store owners need to supply API keys. Default decision: **no OpenAI API required for MVP and no merchant API key required.** Developer-managed OpenAI API is recommended for optional advanced AI after implementation, cost testing, owner approval and data-use review. BYOK deferred. No provider account, key or paid API call has been configured.
+
+#### 1. Recommendation engine modes
+
+| Mode | Plan / stage | Execution | Credential |
+|---|---|---|---|
+| Local catalog heuristic | All MVP | PostgreSQL + TypeScript; similarity, related, recent/popular | None |
+| Local hybrid ranking | Pro/Pro Max MVP | Behaviour, co-purchase, compatibility, weighted ranking | None |
+| Managed semantic product matching | Proposed Pro Max Phase 2 | Server-side product embeddings + pgvector | Developer's OpenAI project/service-account key |
+| Managed catalog enrichment/merchant insights | Optional Pro Max later | Structured catalog-only model output or safe aggregate insight, separately reviewed | Developer-managed key |
+| Bring your own key (BYOK) | Deferred optional feature, not required | Tenant-specific provider adapter if approved | Merchant's own API project key |
+
+ChatGPT subscription is separate from API usage. App owner pays API provider for managed usage; include measured API budget in approved Shopify subscription economics. Do not expose shared key to store owners, pass it to frontend or require them to subscribe to ChatGPT. Do not make model calls for every shopper view, recommendation or add-to-cart. Local deterministic ranker is always the core and fallback. No external model is needed for tracking, FBT, upsell, analytics arithmetic, UI or rule-based suggestions.
+
+#### 2. Managed provider architecture
+
+Future app/modules/ai/:
+- provider.server.ts: interface embedProducts, optional structured enrichment; fake provider for tests.
+- openai-provider.server.ts: official SDK, configured model, timeout and rate limits, server only.
+- ai-policy.server.ts: plan + release flag + merchant opt-in + data-use approval + tenant budget gate.
+- product-text.server.ts: sanitize canonical catalog-only fields, length cap, content hash.
+- embedding.repository.server.ts: shop-scoped pgvector, model version, content hash, dimensions, status.
+- ai-jobs.server.ts: durable batched background job, dedupe, retry/backoff, budget reservation.
+- ai-usage.server.ts: tokens/requests/estimated actual costs, quota and audit.
+No implementation during T01–T14 except optional disabled status UI and interface if needed; do not install SDK or require OPENAI_API_KEY for MVP build.
+
+Server secret manager env OPENAI_API_KEY, OPENAI_EMBEDDING_MODEL, AI_PROVIDER_ENABLED=false, AI_GLOBAL_MONTHLY_BUDGET_USD, AI_PER_SHOP_BUDGET_USD (set approved values before enabling). Use restricted project/service-account key, separate dev/staging/prod projects, rotation, access logs and least privilege. Never use organization admin key for inference. Never log or include key in Shopify settings, Liquid, JS, API responses, repository, prompts or support diagnostics. Missing key/provider disabled -> local mode, not app startup failure. Only approved operator can switch global flags, models, budgets or secrets, outside merchant UI.
+
+Flow: catalog change -> canonical safe text/title/category/approved attributes -> content hash -> tenant-scoped embedding cache check -> approved budget reservation -> batch embedding API request -> validate dimensions/model -> persist pgvector -> local similarity retrieval + hybrid ranking. Precompute async, never block page. Re-embed only content/model change. Product deletion removes vectors and jobs, uninstall/redaction appropriate derived data. No cross-tenant pooling even for identical products. Semantic similarity does not prove compatibility.
+
+#### 3. Data policy and model safety
+
+Only send sanitized approved catalog data; do not send raw customer behaviour, visitor IDs, search queries, orders/addresses, customer profiles, secrets, protected data or free-form merchant logs. Catalog descriptions can contain PII or prompt injection; strip HTML, apply allowed fields/length and sensitive-content screening, treat text as data, reject unsafe content. Do not let an LLM call Shopify APIs, change prices, publish widgets, send notifications or execute instructions embedded in product descriptions. If enrichment later, constrain output to schema/allowed values, ground in actual catalog, validate and require merchant confirmation for material changes. No invented product compatibility.
+
+Review Shopify API terms, protected data and vendor/subprocessor disclosures, merchant agreements, applicable privacy law and OpenAI data controls before activation; obtain required permissions and opt-in where appropriate. API data is not used for model training by default unless opted in, but retention/abuse monitoring and endpoint-specific storage still need review; do not claim zero retention. Disable provider data-sharing opt-ins unless expressly approved. Maintain data flow and deletion policy, region/retention decisions, vendor contract review. If disclosure/approval unavailable, keep external AI off. No use of personal shopper data in external AI for this design.
+
+#### 4. Cost controls and subscription economics
+
+App provider cost is separate from merchant Shopify subscription. Model/price not pinned in planning: verify current model availability, dimensions, input/output token pricing and billing when implementing P2-01. Formula embedding cost = billable input tokens / 1,000,000 × current price per million tokens; for generation add output tokens × corresponding rate and other applicable charges. Example workload only: 1,000 products × 300 tokens = 300,000 input tokens for initial embedding, then only changed products; not a dollar quote. Budget separately for database/vector indexes, workers, provider overhead, support and retries.
+
+Set approved hard application-side caps per tenant and global/monthly, token/request ceilings per job, concurrency, backoff for 429/transient errors, circuit breaker, no unlimited retries. Reserve estimated worst-case cost atomically before call, reconcile actual usage if provider returns it; unknown outcome treated conservatively, expire/reconcile reservations. Provider dashboard budgets may be alerts rather than hard limits; do not rely on them alone. Stop jobs at budget, local fallback still serves within Shopify plan limits. No automatic overage fee or paid upgrade. Separate provider allowance from recommendation-request quota. Show merchant only feature readiness and included usage if relevant, not shared key or internal global spend. Proposed Pro Max $29.99 price does not yet guarantee external API entitlement; launch with custom local ranking until cost/approval validated. Add explicit allowance to SUBSCRIPTION_PLANS.md before advertising managed AI.
+
+Future logical tables ai_usage_daily (shop_id, day, provider/model, purpose, input_tokens, output_tokens, calls, estimated_cost_decimal, currency), ai_job_reservations (tenant/idempotency, estimated cost, state, expiry), ai_provider_configs (tenant mode, consent/disclosure version, status, secret reference only if BYOK added). Composite tenant keys, sanitized metadata, no raw model payload logs. Operator dashboard global health/usage/kill switch separate from merchant routes, RBAC, audit; no merchant access to other shops or provider credentials.
+
+#### 5. Merchant AI Settings UI
+
+MVP show read-only "Built-in recommendation engine — no API key required", strategy descriptions, data readiness (catalog/orders/tracking), last recompute, optional safe rerun, and custom weights Pro Max. Free/Pro custom weights disabled and labeled Pro Max. External AI controls hidden until implemented and platform/provider ready. Do not show nonfunctional "Connect ChatGPT" or ask for keys.
+
+Phase 2 eligible Pro Max: "Enhanced semantic matching" toggle, explain catalog data sent to named provider, included limits, current model/version (read-only), processing status, last sync, failure/fallback, disable control, consent record, on-demand recompute within allowance. Merchant need not provide key. On disable stop new jobs and use local fallback, apply vector retention/deletion policy. No misleading AI quality guarantee.
+
+Optional future BYOK only after explicit separate approval: merchant selects provider, enters restricted key in write-only authenticated form, server tests permitted capability, stores encrypted tenant-scoped secret in secret manager with rotation/revoke, returns masked status only; never echo or log key. Separate project access and billing responsibility clear; no charge to our provider on BYOK failure unless merchant explicitly chooses approved managed mode. Shopify plan entitlements remain; BYOK does not unlock Pro Max for Free or bypass quotas. Review Shopify billing/UX and OpenAI key terms before offering. Default disabled.
+
+#### 6. Tests / milestones
+
+T11 local ranking tests must run with no API key and network disabled. T12 AI settings no secret input or unsupported feature. T13 plan gating with mocked provider status. P2-01 provider ADR and data approval, fake SDK unit tests, content hash/dedup/model dimension, tenant scope, budget race, key missing/rotation, timeout/429, malicious product text, sensitive data rejection, deletion, fallback, cost/load test, real API test only when owner authorizes test credentials and budget. Do not claim model connected without real verification.
+
+References (checked 2026-11-27): https://developers.openai.com/api/docs/guides/api-keys ; https://developers.openai.com/api/docs/guides/your-data ; https://developers.openai.com/api/reference/overview ; https://platform.openai.com/pricing/ ; https://shopify.dev/docs/apps/build/security/credentials-and-data/collect-only-the-data-you-need ; https://shopify.dev/docs/apps/launch/protected-customer-data .
 
 ---
 
@@ -991,6 +1197,8 @@ Candidate linkage options (verify actual surface support): explicit opaque attri
 Store recommendation request/item/event refs with bounded retention and version. Proposed attribution table: order_line_attributions (shop_id, order_item_id unique per tenant, recommendation_item_id, click_event_id, rule_version, attributed_quantity, net_revenue Decimal, currency, attributed_at, status). Add migrations and tenant FKs. Choose immutable winning click from eligible evidence using time then stable ID tie break, update financial values as order evolves, reverse cancellations and refunds. Reconciliation job processes order changes idempotently. Do not attribute whole order total to one recommended item. Partial refund allocation must use Shopify line-level data when available; if only total known, mark unknown rather than invent allocation. Retain audit provenance per policy; redaction removes or irreversibly aggregates eligible derivatives.
 
 #### 8.3 Aggregation and dashboard
+
+See [ADMIN_UI_AND_SETTINGS.md](ADMIN_UI_AND_SETTINGS.md) section 7 for full report inventory, filters, access and presentation. Required merchant access to collected data and privacy requests must not be gated by premium convenience CSV exports.
 
 Use analytics_daily as materialized aggregate, not financial authority. Worker recomputes affected shop/time bucket from deduped events and attribution rows; transactionally upsert unique shop/widget/date/currency. Rebuild after corrections, timezone changes or deletion. Use distinct order counts across widgets at total level (not summing widget orders). Store strategy/version as dimension where needed. All chart filters tenant-scoped and bounded. Show sync freshness, attribution window, missing consent/permissions, sample counts, no-data and incomplete-period states. CSV export optional, aggregate only, authenticated, safe spreadsheet escaping. No customer-level exports MVP.
 
@@ -1055,11 +1263,11 @@ All permissions are additive: Pro includes Free; Pro Max includes Pro. Availabil
 | revenue_attribution (verified order linkage required) | No | Yes | Yes |
 | advanced_analytics (widget/strategy/time breakdown) | No | No | Yes |
 | csv_export (aggregate only) | No | No | Yes |
-| hide_app_branding | No | Yes | Yes |
+| optional_standard_attribution_removal (only if permitted; otherwise not offered) | No | Conditional | Conditional |
 | priority_job_processing | No | No | Yes |
 | privacy_security_controls | Yes | Yes | Yes |
 
-Required compatibility checks apply to all plans. Advanced compatibility rules mean merchant-configurable rule authoring, not exclusive access to safety checks. Free uses a subtle optional app attribution only if permitted by current Shopify requirements; branding removal must not remove legal notices or controls. If branding rules do not permit this distinction, omit the branding restriction. MVP widget layouts: grid/carousel and basic styling for all. Free placements: product/home. Pro and Pro Max: product/home/collection/cart, subject to supported themes. Cart drawers, checkout and legacy-theme integrations are not guaranteed.
+Required compatibility checks apply to all plans. Advanced compatibility rules mean merchant-configurable rule authoring, not exclusive access to safety checks. For MVP use only Shopify-permitted standard attribution where applicable; do not use App Name Branding in recommendation widgets unless specific Shopify criteria are met. Do not use attribution to promote other apps. Do not sell branding removal unless current Shopify rules expressly allow the distinction; otherwise hide the feature for every tier. MVP widget layouts: grid/carousel and basic styling for all. Free placements: product/home. Pro and Pro Max: product/home/collection/cart, subject to supported themes. Cart drawers, checkout and legacy-theme integrations are not guaranteed.
 
 Pro Max adds meaningful MVP capabilities (custom hybrid weights, compatibility rule authoring, aggregate reporting/export and higher limits) without depending on paid AI APIs. Semantic embeddings/pgvector, collaborative filtering, A/B testing, enhanced bundles, visual matching, natural-language search and eligible checkout upsells are future features; propose Pro Max access after implementation, cost review and owner approval. Keep flags off and do not list these as included in a live plan until ready.
 
@@ -1126,6 +1334,8 @@ All rows use tenant-scoped keys and relationships. Monetary values Decimal and c
 Define normalized internal state FREE, ACTIVE, TRIAL (when provider confirms), PENDING, UNVERIFIED, INACTIVE, UNINSTALLED. Map provider responses explicitly; unsupported states -> UNVERIFIED. Trial and active paid entitlements identical for respective plan only while verified. Do not invent a local grace period or independent trial clock. Respect pending changes and provider-defined effective dates.
 
 #### 6. Merchant UI
+
+Follow ADMIN_UI_AND_SETTINGS.md for four feature states, disabled premium fields, tier-specific upgrade links, dismissible optional promotions and hidden ineligible/unreleased features. AI_PROVIDER_AND_COSTS.md specifies no API key or model dependency for MVP; managed external AI is proposed for Pro Max later, merchant BYOK disabled. Required data access/privacy functions stay available all plans.
 
 Add Plans & Billing page with three cards, price/trial from provider, feature comparison, current/effective plan, upcoming plan change, monthly usage progress and reset time, and Shopify-hosted change-plan CTA. Locked widgets/rules show why they are unavailable and a clear optional upgrade action. No dark patterns, automatic upgrades, hidden charges, misleading savings or "unlimited". Notify at usage thresholds within admin; priority support wording is provisional. Report fallback conditions distinctly (no order data, no consent, no verified attribution, not in plan, quota reached). Do not expose shopper browsing data as a billing feature.
 
@@ -1195,6 +1405,8 @@ Deployment checklist:
 
 #### 9.4 Shopify App Store readiness
 
+Review ADMIN_UI_AND_SETTINGS.md for premium gates and optional app directory. Keep cross-promotion disabled pending explicit placement/policy review; never promote via storefront/checkout/admin extensions, Sidekick or other-app listing content. Verify standard attribution policy and required merchant access to collected data for every plan. External AI is not required at launch; follow AI_PROVIDER_AND_COSTS.md before any later activation.
+
 Use public distribution, supported GraphQL Admin API, official extensions and Shopify billing. Requirements evolve; verify current App Store checklist before submission. No automatic approval claimed.
 
 - Complete app name/branding and support email, accurate listing title/description/screenshots, plan pricing/trial/limits, clear feature availability, privacy policy/terms/support links and data-handling disclosure.
@@ -1235,8 +1447,8 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 | T09 | Tracking live acceptance | T08 | Two dev stores, network/consent and privacy scenarios pass; evidence |
 | T10 | Order sync and financial reconciliation (permission-gated) | T04,T09 | Approved scope verified or catalog-only fallback explicitly documented; eligible lines, refunds/cancel tested |
 | T11 | Candidate generation, ranking, relationship jobs and fallback | T10 | All Step 6 MVP algorithms unit/integration tested; deterministic, tenant safe, cold-start; no consent -> contextual |
-| T12 | Embedded merchant UI, rules, Theme App Extension, recommendation proxy | T11 | Two themes/stores, market/variant and cart tests, no unsafe identity/price; tracking link spike or contextual fallback |
-| T13 | Analytics, reconciled attribution, Free/Pro/Pro Max Shopify plans, entitlements and quotas | T12 | Metrics accuracy, three-plan feature/limit and lifecycle tests, atomic quotas; revenue unavailable when linkage not verified |
+| T12 | Embedded merchant UI, onboarding/widget wizards, settings, locked premium states, rules, Theme App Extension and proxy | T11 | Two themes/stores, market/variant and cart tests, no unsafe identity/price; tracking link spike or contextual fallback |
+| T13 | Analytics/report center, reconciled attribution, Free/Pro/Pro Max plans, entitlements and quotas | T12 | Metrics accuracy, three-plan feature/limit and lifecycle tests, atomic quotas; revenue unavailable when linkage not verified |
 | T14 | CI, staging/production readiness, App Store submission preparation | T13 | Release checklist and tests pass, approval/hosting/pricing/launch decisions recorded; user authorizes production actions |
 
 #### Progress checklist
@@ -1258,7 +1470,7 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 
 #### Optional after MVP
 
-- [ ] P2-01 — Product embeddings + pgvector; provider/model/privacy ADR and offline evaluation
+- [ ] P2-01 — Managed product embeddings + pgvector per AI_PROVIDER_AND_COSTS.md; provider/model/privacy/budget ADR and offline evaluation
 - [ ] P2-02 — Collaborative filtering and stronger preference profiles; consent, density and deletion tests
 - [ ] P2-03 — Advanced bundles, A/B testing and attribution improvements
 - [ ] P3-01 — Visual/semantic search and predictive models (new design/review)
@@ -1266,7 +1478,11 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 
 #### Work breakdown and required documents
 
-T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. T05–T09: STEP_05_CUSTOMER_TRACKING.md. T10–T11: STEP_06_RECOMMENDATION_ENGINE.md. T12: STEP_07_STOREFRONT_AND_ADMIN.md. T13: STEP_08_ANALYTICS_AND_BILLING.md and SUBSCRIPTION_PLANS.md. Enforce plan gates during T05–T12; implement authoritative Shopify reconciliation and quota ledger in T13 (earlier tasks may use typed dev fixtures, not live access). T14: STEP_09_RELEASE_AND_OPERATIONS.md. PROJECT_SPEC.md is a consolidated snapshot for reading offline; modular documents are authoritative for editing. Regenerate master snapshot after meaningful doc updates; do not manually maintain two conflicting specs.
+T01–T04: ARCHITECTURE.md, Step 4 baseline, STEP_09_RELEASE_AND_OPERATIONS.md. T05–T09: STEP_05_CUSTOMER_TRACKING.md. T10–T11: STEP_06_RECOMMENDATION_ENGINE.md. T12: STEP_07_STOREFRONT_AND_ADMIN.md, ADMIN_UI_AND_SETTINGS.md, AI_PROVIDER_AND_COSTS.md (local status only). T13: STEP_08_ANALYTICS_AND_BILLING.md, SUBSCRIPTION_PLANS.md and ADMIN_UI_AND_SETTINGS.md reports/upgrade gates. Enforce plan gates during T05–T12; implement authoritative Shopify reconciliation and quota ledger in T13 (earlier tasks may use typed dev fixtures, not live access). T14: STEP_09_RELEASE_AND_OPERATIONS.md. PROJECT_SPEC.md is a consolidated snapshot for reading offline; modular documents are authoritative for editing. Regenerate master snapshot after meaningful doc updates; do not manually maintain two conflicting specs.
+
+#### Additional acceptance gates
+
+T12: all primary and secondary pages, complete setting inventory and setup/builder flows; disabled premium fields, hidden ineligible features, no external API key required, cross-tenant and accessible UI tests. T13: report filters, chart/tabular fallback, currency and freshness, mandatory data access on all plans, verified attribution or unavailable, quota and upgrade/downgrade tests. T14: current Shopify review for attribution, promotions and optional Explore Our Apps; keep directory disabled unless approved and owner supplies actual listings. P2-01: explicit budget, secret manager, catalog-only data policy, local fallback, no live calls before authorization. BYOK remains deferred.
 
 #### Task evidence template
 
@@ -1343,6 +1559,9 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 - Record actual implementation evidence and blockers in docs/TASKS.md. Keep master snapshot synchronized after documentation changes. If a later decision is not yet approved, use an explicitly labeled dev-only placeholder or defer that capability.
 
 - Read docs/SUBSCRIPTION_PLANS.md for any gated feature or billing work. Use typed FREE/PRO/PRO_MAX feature and quota catalog; fail closed on unknown paid entitlement. Never trust plan/price from client, bypass quotas, sell unfinished AI features or activate live pricing without owner approval. Privacy/security/deletion remain available on every plan.
+
+- Read docs/ADMIN_UI_AND_SETTINGS.md before merchant UI work; use shared four-state feature gate, disabled premium controls, hidden unreleased/ineligible features, resumable setup and widget builder, accessible reports and validated settings. Required data access/privacy never paywalled. Keep optional Explore Our Apps hidden until policy review and verified owner-provided listings.
+- Read docs/AI_PROVIDER_AND_COSTS.md before AI work. MVP local algorithms must run without OpenAI API key/network. Managed API is Phase 2 only with server-side developer key, approved budget and catalog-only data; no merchant BYOK in MVP, no personal data to provider, no unapproved API calls.
 
 #### Definition of done
 
