@@ -74,6 +74,8 @@ Phase 2 P2-04: add Smart Merchandising search entries and direct field links for
 
 P2-05: add campaign, schedule, seasonal, holiday, flash sale, weekend, clearance and priority aliases and field anchors. Filter by release/plan, link merchant/CAMPAIGNS.md, do not execute scheduling through search.
 
+P2-03A: register bundle, mix-and-match, kit, gift box, quantity discount, accessories, bundle pricing and selection rule aliases; map actual fields to merchant/SMART_BUNDLES.md. Hidden until released; search never publishes bundle or mutates discount.
+
 ## 6. Testing and acceptance
 
 Unit: exact/alias/prefix/fuzzy/case/diacritic, acronyms, relevance tie, empty/unknown/long/malicious query, hidden entry filter, correct plan labels, stable mapping. Integration: tenant A/B widget names, unauthorized dynamic request, protected route direct access, plan downgrade and pending billing, disabled Explore Apps/AI, app proxy not used for admin search, rate limits, stale responses. UI/E2E: open Find settings from Home/Settings/Help, keyboard and screen reader, mobile, result focus/scroll/tab expansion, embedded auth, back/forward, unsaved changes prompt, favorites removal and hidden-item cleanup, no automatic action/charge. Verify every search registry destination matches actual setting field and published guide; unknown results safe. Performance proposed: static search under 50ms on representative device and dynamic p95 under 300ms for bounded widget search; measure not promise.

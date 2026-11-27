@@ -55,6 +55,8 @@ Phase 2 P2-04 adds merchant/SMART_MERCHANDISING.md; verify business goal labels,
 
 P2-05 requires merchant/CAMPAIGNS.md with verified schedule/timezone, overlap, targeting, template override, plan limits, pause/cancel, expiry restoration and attribution instructions; update registry and release notes when actually shipped.
 
+P2-03A requires merchant/SMART_BUNDLES.md: exact group/quantity settings, Shopify eligibility, discount conditions, publication state, actual cart/checkout verification, pause/reconciliation, plan caps and troubleshooting. Update search registry and release notes when shipped.
+
 ## 4. Automated and manual checks
 
 - CI: Markdown links and known guide/anchor IDs resolve; no duplicate guide IDs; manifest publication state valid; published guides require verification evidence; check setting registry IDs covered by guide mappings as application schemas emerge.

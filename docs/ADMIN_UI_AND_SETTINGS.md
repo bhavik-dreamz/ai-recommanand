@@ -134,6 +134,10 @@ Recommendations > Smart Merchandising (hidden until released), goal picker, data
 
 Recommendations > Campaigns (hidden until released): list/calendar status, six-step scheduling wizard, existing widget targeting, eligible strategy/template overrides, conflict preview, pause/resume/cancel, campaign reports. See PHASE_2_CAMPAIGN_MANAGER.md. No MVP work or direct theme/price changes.
 
+## Phase 2: Smart Bundles
+
+Recommendations > Smart Bundles (hidden until released): configuration list, fixed/customized eligibility, six-step builder, group rules, compatible product suggestions, actual Shopify publication/discount state, preview and reports. See PHASE_2_SMART_BUNDLES.md. No arbitrary code, automatic paid extras or false discount claims.
+
 ## 9. Admin acceptance checklist
 
 - Every logical page has real loading/empty/error states, mobile and keyboard navigation, tenant verification.

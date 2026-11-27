@@ -40,7 +40,8 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 
 - [ ] P2-01 — Managed product embeddings + pgvector per AI_PROVIDER_AND_COSTS.md; provider/model/privacy/budget ADR and offline evaluation
 - [ ] P2-02 — Collaborative filtering and stronger preference profiles; consent, density and deletion tests
-- [ ] P2-03 — Advanced bundles, A/B testing and attribution improvements
+- [ ] P2-03A — Smart Product Bundles & Mix-and-Match Builder per PHASE_2_SMART_BUNDLES.md; native Shopify primitives, selection/discount rules, merchant UI, plan gates, analytics, search/help and actual cart/checkout tests (owner-approved Phase 2 scope)
+- [ ] P2-03B — A/B testing and attribution improvements (separate experiment design; original P2-03 remainder)
 - [ ] P2-04 — Smart Merchandising & Profit Optimization per PHASE_2_SMART_MERCHANDISING.md; inventory, business goals, bounded ranking, confidential cost, plan gating, reports and merchant guide (owner-approved Phase 2 scope; no MVP implementation)
 - [ ] P2-05 — Smart Recommendation Campaign Manager per PHASE_2_CAMPAIGN_MANAGER.md; schedules, overlap resolution, widget overrides, entitlements, attribution, search/help and testing (owner-approved Phase 2 scope; no MVP implementation)
 - [ ] P3-01 — Visual/semantic search and predictive models (new design/review)

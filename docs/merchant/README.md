@@ -20,6 +20,8 @@
 
 - [Recommendation Campaigns](CAMPAIGNS.md) — scheduling, targeting, design and reports (Phase 2 planned; not released).
 
+- [Smart Bundles](SMART_BUNDLES.md) — product groups, compatible choices, pricing and publication (Phase 2 planned; not released).
+
 ## Quick start (once released)
 
 1. Install the app from its approved listing and open it inside Shopify admin.

@@ -44,6 +44,8 @@ Use Shopify App Pricing when supported, authoritative provider reconciliation, t
 
 Phase 2 P2-05: add campaign/version dimensions to existing deduplicated attribution and reports; record actual exposure context, not order-time inference; handle post-expiry conversions, refunds and fallback separately. No double-counting or causal uplift claims. See PHASE_2_CAMPAIGN_MANAGER.md.
 
+Phase 2 P2-03A: bundle/version dimensions and authoritative order parent/component reconciliation, actual discount allocation, no double counting, verified attribution or unavailable, estimated gross margin only with authorized valid data. See PHASE_2_SMART_BUNDLES.md. P2-03B separate experiment design.
+
 ## 8.5 Tests and acceptance
 
 Duplicate exposure/click/order, invalid references, expired window, multiple widgets, multiple currencies, refund/cancel/partial refund, order without pixel, consent withdrawal/deletion, no linkage, timezone boundary, DST, zero denominator, replayed aggregates, two-shop access, billing sandbox/free/upgrade/downgrade/cancel/frozen/unverified, direct endpoint entitlement bypass, reinstall. Verify merchant plan flow in dev store with supported test methods; no actual charges. Document financial metric definitions in UI and README.

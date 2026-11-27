@@ -41,6 +41,8 @@ Modular documents are the editable source of truth; PROJECT_SPEC.md is a combine
 
 - [Phase 2: Smart Recommendation Campaigns](docs/PHASE_2_CAMPAIGN_MANAGER.md) — approved future scope, not MVP.
 
+- [Phase 2: Smart Product Bundles & Mix-and-Match](docs/PHASE_2_SMART_BUNDLES.md) — approved future scope, not MVP.
+
 ## Build with Claude Code or Codex
 
 Clone repo, open root, start coding agent, and prompt: "Read AGENTS.md, PROJECT_SPEC.md and docs/TASKS.md. Implement T01 only, verify the scaffold and stop before T02." Do not build every feature in one turn. Use a Shopify developer account, development store, supported CLI/Node and local PostgreSQL. User must complete credentials/login and later commercial decisions. Never commit secrets or real customer data.
