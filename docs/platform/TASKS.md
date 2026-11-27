@@ -2,7 +2,7 @@
 
 All unchecked; separate from Recommendation app T01–T14.
 
-- [ ] SC01 — Scaffold, OIDC/MFA, RBAC, central PostgreSQL, CI
+- [ ] SC01 — Next.js App Router TypeScript scaffold, OIDC/MFA, RBAC, central PostgreSQL, CI
 - [ ] SC02 — App registry, environments, secure DB connection wizard
 - [ ] SC03 — PostgreSQL + MySQL/MariaDB read-only adapters and synthetic fixtures
 - [ ] SC04 — View/column mapping, preview, schema/metric validation
@@ -15,4 +15,4 @@ All unchecked; separate from Recommendation app T01–T14.
 - [ ] SC11 — Phase 2 optional extra adapters/Shopify Partner integration
 - [ ] SC12 — Phase 3 optional aggregate AI operational insights
 
-One task per agent session. Acceptance in PROJECT_SPEC.md; update relevant operator guide and search mapping every task. Evidence: task ID, changed files, commands, tests, doc paths, decisions, known blockers, live validation state. All data source credentials, hosting, private repo, and authorization pending. No real database changes.
+One task per agent session. Acceptance in PROJECT_SPEC.md and NEXTJS_ARCHITECTURE.md; update relevant operator guide and search mapping every task. Evidence: task ID, changed files, commands, tests, doc paths, decisions, known blockers, live validation state. All data source credentials, hosting, private repo, and authorization pending. No real database changes.

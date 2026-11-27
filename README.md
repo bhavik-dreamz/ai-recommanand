@@ -47,7 +47,7 @@ Modular documents are the editable source of truth; PROJECT_SPEC.md is a combine
 
 ## Separate project proposal: SaaS Control Center
 
-- [Independent multi-database management portal](docs/platform/PROJECT_SPEC.md) — database-first plan for monitoring multiple apps, separate from the recommendation MVP. [Connector design](docs/platform/DATABASE_CONNECTORS.md), [operator guide](docs/platform/OPERATOR_GUIDE.md), [task roadmap](docs/platform/TASKS.md). Planning handoff only; intended for its own private repository and deployment.
+- [Independent multi-database management portal](docs/platform/PROJECT_SPEC.md) — database-first Next.js plan for monitoring multiple apps, separate from the recommendation MVP. [Cursor-ready project folder](docs/platform/README.md), [Next.js architecture](docs/platform/NEXTJS_ARCHITECTURE.md). [Connector design](docs/platform/DATABASE_CONNECTORS.md), [operator guide](docs/platform/OPERATOR_GUIDE.md), [task roadmap](docs/platform/TASKS.md). Planning handoff only; intended for its own private repository and deployment.
 
 ## Build with Claude Code or Codex
 

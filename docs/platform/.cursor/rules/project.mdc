@@ -1,0 +1,13 @@
+---
+description: Mandatory SaaS Control Center architecture, security and task workflow
+alwaysApply: true
+---
+
+Read AGENTS.md, PROJECT_SPEC.md, NEXTJS_ARCHITECTURE.md, DATABASE_CONNECTORS.md, OPERATOR_GUIDE.md and TASKS.md from the standalone project root.
+
+- Use Next.js App Router, TypeScript strict, server-only data access, central PostgreSQL/Prisma and separate Node worker. Do not use Shopify app scaffolding.
+- Implement exactly one authorized SC task at a time; start SC01 only. Preserve documentation, verify actual checks and update task evidence. Do not mark unverified work done.
+- Source DB access read-only, approved views only, no arbitrary SQL, no source migrations, no direct writes. Central DB separate. No real connections before SC08 approval. No secrets or raw customer data in code, logs or UI.
+- Require OIDC MFA and server-side scoped authorization, private network/TLS and bounded queries. Never trust client source IDs or roles. Do not expose source DB credentials to Next.js Client Components or NEXT_PUBLIC variables.
+- Every new module or setting updates operator documentation and searchable settings registry. Record actual defaults, roles, steps, verification, undo and troubleshooting. No fake metrics or screenshots.
+- No production deployment, credentials collection, source mutations, paid services or unrelated phases without explicit authorization.

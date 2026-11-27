@@ -1,6 +1,6 @@
 # SaaS Control Center — multi-database management portal
 
-Version 1.0 | Planning only | 2026-11-27
+Version 1.1 | Planning only | 2026-11-27
 
 ## 1. Owner decision and scope
 
@@ -14,43 +14,9 @@ Phase 1 is database-based read-only monitoring. Phase 2 controlled changes throu
 
 Operator browser -> private portal UI/API -> central PostgreSQL reporting DB; connector worker -> separate authorized read-only PostgreSQL/MySQL connections -> allowlisted reporting views -> validated canonical records -> central DB. Use worker-based incremental sync, not cross-database joins from live page requests. Telemetry backend optional for logs not present in source DB. Central portal outage cannot block source storefront, billing or app installation.
 
-Stack proposed: React Router + TypeScript, React components, Node.js, Prisma for central DB only, pg/mysql2 drivers for source connections, PostgreSQL durable jobs, OIDC MFA, managed secret store, structured redacted logging. Use Docker/local synthetic sources, CI and separate prod/staging. Choose supported versions at scaffold. Own host/domain e.g. admin.yourcompany.com. No external AI required.
+Chosen stack: Next.js App Router + TypeScript strict, React, Tailwind CSS/shadcn UI (proposed), Node.js runtime, Prisma for central DB only, pg/mysql2 drivers for source connections, separate long-lived Node worker and PostgreSQL durable jobs, OIDC MFA, managed secret store and structured redacted logging. See NEXTJS_ARCHITECTURE.md for canonical framework layout and server/client boundaries. Use Docker/local synthetic sources, CI and separate prod/staging. Verify supported versions at scaffold. Own host/domain e.g. admin.yourcompany.com. No external AI required.
 
-Proposed standalone project:
-```text
-saas-control-center/
-  app/routes/
-  app/components/
-  app/modules/
-    auth/
-    rbac/
-    applications/
-    connections/
-    adapters/postgres/
-    adapters/mysql/
-    mapping/
-    ingestion/
-    installations/
-    billing/
-    reports/
-    logs/
-    jobs/
-    health/
-    commands/
-    audit/
-    settings/
-  workers/
-  prisma/schema.prisma
-  prisma/migrations/
-  tests/fixtures/
-  docs/operator/
-  docs/integrations/
-  AGENTS.md
-  CLAUDE.md
-  PROJECT_SPEC.md
-  TASKS.md
-  .env.example
-```
+Canonical standalone folder architecture: see [NEXTJS_ARCHITECTURE.md](NEXTJS_ARCHITECTURE.md). Use Next.js src/app App Router and src/modules, separate workers/, prisma/, tests/ and root agent documentation.
 
 ## 3. Dashboard and modules
 
@@ -137,7 +103,7 @@ If legacy source has no API, Phase 2 may assess an explicitly approved DBA-owned
 | SC11 | 2 | Extra adapters; optional Partner API for independently verified Shopify billing when needed |
 | SC12 | 3 | Optional aggregate AI operational insights with separate provider approval |
 
-No task started. Do not implement all tasks at once. Separate repo/deployment and no changes to Recommendation app scope. Before SC01 owner approves repo name, hosting, OIDC and budget; before SC03/SC08 provide actual DB types and schemas through authorized secure channels, never credentials in chat. Confirm network, retention, source view owners, metrics, permitted roles and commands. Phase 1 first.
+No task started. Do not implement all tasks at once. Separate repo/deployment and no changes to Recommendation app scope. Cursor root rules in .cursor/rules/project.mdc; open only standalone root. Before SC01 owner approves repo setup and OIDC choice; hosting and budget required before production; before SC03/SC08 provide actual DB types and schemas through authorized secure channels, never credentials in chat. Confirm network, retention, source view owners, metrics, permitted roles and commands. Phase 1 first.
 
 ## 9. Acceptance
 Two heterogeneous databases with identical IDs and differing schemas; app/environment isolation, unauthorized access denied, SELECT-only grants, no arbitrary SQL, TLS verification, egress/SSRF tests, credential rotation, timeout/load tests, pagination/dedup/replay/schema drift, stale/unknown UI, conflicting stream mappings, currency and billing reconciliation, no PII or secrets, deletion and backup restore, portal outage independence. Compare actual reports against source dashboards. Every module requires operator guide with actual settings, default, role, setup, verify, disable/undo, troubleshooting and search mapping. No fabricated screenshots or live claims.
