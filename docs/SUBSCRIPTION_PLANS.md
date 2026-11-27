@@ -53,6 +53,8 @@ Additional proposed feature gates: visual_widget_builder all plans; advanced_wid
 
 Phase 2 Smart Merchandising (P2-04, approved for future scope, plan allocation proposed): Free balanced existing ranking; Pro/Pro Max conversion/AOV, inventory-aware, new arrival, overstock and slow-selling goals; Pro Max estimated margin, custom per-widget goals/weights and profitability reports. No external API required. Do not advertise until implemented, tested and commercial terms approved. See PHASE_2_SMART_MERCHANDISING.md.
 
+Phase 2 P2-05 Campaign Manager (owner-approved future scope, allocation proposed): Free none; Pro 5 enabled active/scheduled configurations, one-time schedules, seasonal/collection campaigns, basic priorities, approved design overrides and basic analytics; Pro Max 25 plus recurring schedules, eligible audience targeting, advanced priority and report comparison. Existing quotas and entitlements still apply. See PHASE_2_CAMPAIGN_MANAGER.md. Do not advertise until shipped and pricing approved.
+
 ## 3. Included limits and quota semantics
 
 | Resource | FREE | PRO | PRO_MAX |

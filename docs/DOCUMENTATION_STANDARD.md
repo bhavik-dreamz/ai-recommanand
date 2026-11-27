@@ -53,6 +53,8 @@ Every widget element/tag, style or design mode change updates docs/merchant/WIDG
 
 Phase 2 P2-04 adds merchant/SMART_MERCHANDISING.md; verify business goal labels, threshold defaults, cost permission, missing-data fallback, plan and reset instructions in the same change. Hide draft guide from live Help Center.
 
+P2-05 requires merchant/CAMPAIGNS.md with verified schedule/timezone, overlap, targeting, template override, plan limits, pause/cancel, expiry restoration and attribution instructions; update registry and release notes when actually shipped.
+
 ## 4. Automated and manual checks
 
 - CI: Markdown links and known guide/anchor IDs resolve; no duplicate guide IDs; manifest publication state valid; published guides require verification evidence; check setting registry IDs covered by guide mappings as application schemas emerge.

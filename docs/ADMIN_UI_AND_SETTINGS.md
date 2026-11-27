@@ -130,6 +130,10 @@ See [WIDGET_TEMPLATE_BUILDER.md](WIDGET_TEMPLATE_BUILDER.md) for the visual/adva
 
 Recommendations > Smart Merchandising (hidden until released), goal picker, data readiness, thresholds, preview before/after, per-widget overrides and eligible profitability report. See PHASE_2_SMART_MERCHANDISING.md. All cost-sensitive views require verified staff access; no shopper disclosure. No MVP work.
 
+## Phase 2: Recommendation Campaigns
+
+Recommendations > Campaigns (hidden until released): list/calendar status, six-step scheduling wizard, existing widget targeting, eligible strategy/template overrides, conflict preview, pause/resume/cancel, campaign reports. See PHASE_2_CAMPAIGN_MANAGER.md. No MVP work or direct theme/price changes.
+
 ## 9. Admin acceptance checklist
 
 - Every logical page has real loading/empty/error states, mobile and keyboard navigation, tenant verification.

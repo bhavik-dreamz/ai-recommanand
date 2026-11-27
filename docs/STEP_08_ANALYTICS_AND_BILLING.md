@@ -42,6 +42,8 @@ The canonical commercial and technical plan specification is [SUBSCRIPTION_PLANS
 
 Use Shopify App Pricing when supported, authoritative provider reconciliation, typed server-side entitlements, atomic tenant-scoped quotas, and safe fallback on downgrade, quota or unverified status. No usage charges, automatic upgrades or live billing configuration. Exact feature matrix, schema additions, UTC quota semantics and lifecycle are in the canonical plan document. Proposed commercial terms require owner approval before listing.
 
+Phase 2 P2-05: add campaign/version dimensions to existing deduplicated attribution and reports; record actual exposure context, not order-time inference; handle post-expiry conversions, refunds and fallback separately. No double-counting or causal uplift claims. See PHASE_2_CAMPAIGN_MANAGER.md.
+
 ## 8.5 Tests and acceptance
 
 Duplicate exposure/click/order, invalid references, expired window, multiple widgets, multiple currencies, refund/cancel/partial refund, order without pixel, consent withdrawal/deletion, no linkage, timezone boundary, DST, zero denominator, replayed aggregates, two-shop access, billing sandbox/free/upgrade/downgrade/cancel/frozen/unverified, direct endpoint entitlement bypass, reinstall. Verify merchant plan flow in dev store with supported test methods; no actual charges. Document financial metric definitions in UI and README.

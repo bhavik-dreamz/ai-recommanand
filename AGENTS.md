@@ -78,6 +78,8 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 
 - P2-04 Smart Merchandising is approved Phase 2 scope only; read docs/PHASE_2_SMART_MERCHANDISING.md before implementation. Do not add to MVP, expand scopes prematurely, disclose cost/margin to shoppers or send them to external AI. Enforce relevance floor, hard eligibility, capped boost and verified merchant permissions; update search and merchant documentation.
 
+- P2-05 Campaign Manager is approved Phase 2 scope only. Read docs/PHASE_2_CAMPAIGN_MANAGER.md before work. Enforce server-time schedule, deterministic single winner, consent and plan gates, trusted template rendering and unchanged baseline configuration; no price/theme mutations, automatic cart additions or unsupported audience inference. Update merchant guide/search and verify actual tests.
+
 ## Definition of done
 
 Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.

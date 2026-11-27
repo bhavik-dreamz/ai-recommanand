@@ -21,3 +21,5 @@ Version / date / affected plans / what's new / what changed in settings / migrat
 ## Planned Phase 2 (not released)
 
 - Smart Merchandising & Profit Optimization (P2-04): approved future scope. Plan allocation and exact defaults proposed; no availability claim.
+
+- Smart Recommendation Campaign Manager (P2-05): approved Phase 2 future scope; not released.

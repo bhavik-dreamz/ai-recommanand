@@ -1,6 +1,6 @@
 # Shopify AI Product Recommendation App — Complete Development Specification
 
-**Version:** 1.6 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
+**Version:** 1.7 planning draft | **Date:** 2026-11-27 | **Status:** Steps 1–9 documented, no implementation or live tests.
 
 This consolidated Markdown contains all requirements, logical schema, recommendation algorithms, implementation contracts, privacy controls, release plan and coding-agent instructions. Modular sources in docs/ and the original baseline remain editable sources of truth. Later step-specific decisions supersede earlier historical proposals. All defaults are proposed, not production commitments. Commercial pricing, hosting, protected-data approval and live transport/identity/attribution validation remain open. Start with T01 only.
 
@@ -22,6 +22,7 @@ This consolidated Markdown contains all requirements, logical schema, recommenda
 - Part K — App-wide settings search and feature discovery
 - Part L — Visual and advanced widget template builder
 - Part M — Phase 2 Smart Merchandising & Profit Optimization
+- Part N — Phase 2 Smart Recommendation Campaign Manager
 
 ## Part A — Original scope, architecture and logical database (Steps 1–4)
 
@@ -877,6 +878,8 @@ Cache only contextual candidates initially with key shopId + widgetVersion + alg
 
 - Phase 2 P2-04 Smart Merchandising & Profit Optimization: apply bounded business-goal boost after mandatory relevance and eligibility; inventory, newness, sales velocity, conversion and confidential margin signals. See PHASE_2_SMART_MERCHANDISING.md. No MVP changes or external API dependency.
 
+- P2-05 Campaign Manager: resolve one eligible schedule/version per widget/context before ranking, preserve permanent widget configuration and hard constraints, restore normal results after end. See PHASE_2_CAMPAIGN_MANAGER.md. Phase 2 only.
+
 #### 6.8 Verification
 
 Unit fixtures: empty catalog, one product, duplicate tags, missing price, wrong currency, known FBT counts and asymmetry, cancelled/refunded order, incompatible accessories, manual exclusion vs pin, all-zero weights, cold start, no consent, cart duplicates, out of stock, deterministic ordering and fallback labels. Integration: two shops with same GIDs, job retries/rebuild, deletion/invalidation, concurrent catalog updates, market eligibility, API latency. Offline evaluate precision@K/recall@K/NDCG using time-split historical interactions (no future leakage), coverage, diversity and popularity bias; metrics only when sample permits. Launch with safe fallback; improve from measured results, not guaranteed revenue.
@@ -1125,6 +1128,10 @@ See [WIDGET_TEMPLATE_BUILDER.md](WIDGET_TEMPLATE_BUILDER.md) for the visual/adva
 
 Recommendations > Smart Merchandising (hidden until released), goal picker, data readiness, thresholds, preview before/after, per-widget overrides and eligible profitability report. See PHASE_2_SMART_MERCHANDISING.md. All cost-sensitive views require verified staff access; no shopper disclosure. No MVP work.
 
+#### Phase 2: Recommendation Campaigns
+
+Recommendations > Campaigns (hidden until released): list/calendar status, six-step scheduling wizard, existing widget targeting, eligible strategy/template overrides, conflict preview, pause/resume/cancel, campaign reports. See PHASE_2_CAMPAIGN_MANAGER.md. No MVP work or direct theme/price changes.
+
 #### 9. Admin acceptance checklist
 
 - Every logical page has real loading/empty/error states, mobile and keyboard navigation, tenant verification.
@@ -1250,6 +1257,8 @@ The canonical commercial and technical plan specification is [SUBSCRIPTION_PLANS
 
 Use Shopify App Pricing when supported, authoritative provider reconciliation, typed server-side entitlements, atomic tenant-scoped quotas, and safe fallback on downgrade, quota or unverified status. No usage charges, automatic upgrades or live billing configuration. Exact feature matrix, schema additions, UTC quota semantics and lifecycle are in the canonical plan document. Proposed commercial terms require owner approval before listing.
 
+Phase 2 P2-05: add campaign/version dimensions to existing deduplicated attribution and reports; record actual exposure context, not order-time inference; handle post-expiry conversions, refunds and fallback separately. No double-counting or causal uplift claims. See PHASE_2_CAMPAIGN_MANAGER.md.
+
 #### 8.5 Tests and acceptance
 
 Duplicate exposure/click/order, invalid references, expired window, multiple widgets, multiple currencies, refund/cancel/partial refund, order without pixel, consent withdrawal/deletion, no linkage, timezone boundary, DST, zero denominator, replayed aggregates, two-shop access, billing sandbox/free/upgrade/downgrade/cancel/frozen/unverified, direct endpoint entitlement bypass, reinstall. Verify merchant plan flow in dev store with supported test methods; no actual charges. Document financial metric definitions in UI and README.
@@ -1314,6 +1323,8 @@ Pro Max adds meaningful MVP capabilities (custom hybrid weights, compatibility r
 Additional proposed feature gates: visual_widget_builder all plans; advanced_widget_templates and advanced_widget_styles (including dynamic gallery and grouping) Pro/Pro Max; reusable_template_library proposed Pro Max Phase 2 only. See WIDGET_TEMPLATE_BUILDER.md. No arbitrary user HTML/JS/CSS/Liquid on any plan. Downgrade preserves advanced template drafts; serve a validated basic preset or pause. Owner approval pending for allocation.
 
 Phase 2 Smart Merchandising (P2-04, approved for future scope, plan allocation proposed): Free balanced existing ranking; Pro/Pro Max conversion/AOV, inventory-aware, new arrival, overstock and slow-selling goals; Pro Max estimated margin, custom per-widget goals/weights and profitability reports. No external API required. Do not advertise until implemented, tested and commercial terms approved. See PHASE_2_SMART_MERCHANDISING.md.
+
+Phase 2 P2-05 Campaign Manager (owner-approved future scope, allocation proposed): Free none; Pro 5 enabled active/scheduled configurations, one-time schedules, seasonal/collection campaigns, basic priorities, approved design overrides and basic analytics; Pro Max 25 plus recurring schedules, eligible audience targeting, advanced priority and report comparison. Existing quotas and entitlements still apply. See PHASE_2_CAMPAIGN_MANAGER.md. Do not advertise until shipped and pricing approved.
 
 #### 3. Included limits and quota semantics
 
@@ -1522,6 +1533,7 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 - [ ] P2-02 — Collaborative filtering and stronger preference profiles; consent, density and deletion tests
 - [ ] P2-03 — Advanced bundles, A/B testing and attribution improvements
 - [ ] P2-04 — Smart Merchandising & Profit Optimization per PHASE_2_SMART_MERCHANDISING.md; inventory, business goals, bounded ranking, confidential cost, plan gating, reports and merchant guide (owner-approved Phase 2 scope; no MVP implementation)
+- [ ] P2-05 — Smart Recommendation Campaign Manager per PHASE_2_CAMPAIGN_MANAGER.md; schedules, overlap resolution, widget overrides, entitlements, attribution, search/help and testing (owner-approved Phase 2 scope; no MVP implementation)
 - [ ] P3-01 — Visual/semantic search and predictive models (new design/review)
 - [ ] P3-02 — Eligible checkout/thank-you extensions and approved discounts (new design/review)
 
@@ -1637,6 +1649,8 @@ If requirements conflict, identify the conflict. Prefer the latest approved impl
 
 - P2-04 Smart Merchandising is approved Phase 2 scope only; read docs/PHASE_2_SMART_MERCHANDISING.md before implementation. Do not add to MVP, expand scopes prematurely, disclose cost/margin to shoppers or send them to external AI. Enforce relevance floor, hard eligibility, capped boost and verified merchant permissions; update search and merchant documentation.
 
+- P2-05 Campaign Manager is approved Phase 2 scope only. Read docs/PHASE_2_CAMPAIGN_MANAGER.md before work. Enforce server-time schedule, deterministic single winner, consent and plan gates, trusted template rendering and unchanged baseline configuration; no price/theme mutations, automatic cart additions or unsupported audience inference. Update merchant guide/search and verify actual tests.
+
 #### Definition of done
 
 Working implementation, relevant tests and documented commands, safe tenant/privacy behavior, no secrets, task acceptance verified. If local Shopify credentials or dev-store access are unavailable, say exactly what cannot be tested and leave the live acceptance item open.
@@ -1699,6 +1713,8 @@ Follow ADMIN_SEARCH_AND_DISCOVERY.md. Every new or renamed merchant setting/modu
 Every widget element/tag, style or design mode change updates docs/merchant/WIDGET_TEMPLATE_BUILDER.md with exact tag meaning, plan, default/options, missing-data behavior, save/preview and reset; keep typed token/search registries aligned. No merchant code injection instructions.
 
 Phase 2 P2-04 adds merchant/SMART_MERCHANDISING.md; verify business goal labels, threshold defaults, cost permission, missing-data fallback, plan and reset instructions in the same change. Hide draft guide from live Help Center.
+
+P2-05 requires merchant/CAMPAIGNS.md with verified schedule/timezone, overlap, targeting, template override, plan limits, pause/cancel, expiry restoration and attribution instructions; update registry and release notes when actually shipped.
 
 #### 4. Automated and manual checks
 
@@ -1796,6 +1812,8 @@ MVP additions (bounded, implement with T12 after core settings are working):
 Phase 2 candidates, not MVP commitments: reusable industry widget presets (fashion/electronics/home/beauty, synthetic presets, merchant review before applying); merchant configuration change history and reviewed rollback; safe bulk edit/config export/import with validation; scheduled campaigns with timezone and overlap checks; recommendation quality diagnostics and alerts; A/B experiments with real attribution; multilingual search/help; optional guided merchant AI assistant after data/budget/provider approval. Prioritize based on merchant feedback. Do not add these during T01–T14 without approval. No new billing tier or external AI dependency.
 
 Phase 2 P2-04: add Smart Merchandising search entries and direct field links for profit/margin/COGS, inventory, overstock, clearance, new arrivals, slow sellers, AOV, goals and weights. Hide until released, apply plan/staff gates and link merchant/SMART_MERCHANDISING.md. Never index costs or private reports as raw text.
+
+P2-05: add campaign, schedule, seasonal, holiday, flash sale, weekend, clearance and priority aliases and field anchors. Filter by release/plan, link merchant/CAMPAIGNS.md, do not execute scheduling through search.
 
 #### 6. Testing and acceptance
 
@@ -2007,3 +2025,80 @@ Report goal adoption, coverage, recommendation exposure/clicks, verified revenue
 References verified 2026-11-27: https://shopify.dev/docs/api/admin-graphql/latest/objects/InventoryItem ; https://shopify.dev/docs/api/admin-graphql/latest/objects/InventoryLevel . Recheck selected API version and permissions at implementation.
 
 Merchant guide: [docs/merchant/SMART_MERCHANDISING.md](docs/merchant/SMART_MERCHANDISING.md).
+
+---
+
+## Part N — Phase 2 Smart Recommendation Campaign Manager
+
+### Phase 2 — Smart Recommendation Campaign Manager (P2-05)
+
+Status: owner-approved Phase 2 scope; implementation pending. Do not implement in MVP or advertise as available. No OpenAI API required. Plan allocation, caps and configuration defaults are proposed, subject to commercial approval and tests.
+
+#### 1. Objective and dependencies
+
+Let merchants schedule temporary recommendation strategies, product targeting and safe widget design overrides for existing app blocks, without modifying their permanent widget configuration, storefront theme files, product prices or discounts.
+
+Depends on T11 ranking, T12 widget/template builder, T13 verified entitlements and analytics, T14 MVP release readiness. P2-04 is required only for campaigns using Smart Merchandising goals; ordinary campaigns can work independently. P2-03 is needed only for experimental causal uplift claims. No external AI or embeddings dependency.
+
+#### 2. Campaign types and entitlements
+
+| Type | Proposed minimum plan | Behavior |
+|---|---|---|
+| Seasonal / holiday | Pro | Date-bounded collection, related or gift product recommendations |
+| Flash sale | Pro | Promote products with currently verified applicable discount; no price mutation |
+| Collection promotion | Pro | Restrict or boost relevant products from selected collections |
+| New arrivals | Pro | Recent products using validated creation date; P2-04 when using its optimization goal |
+| Clearance | Pro | Relevant eligible stock using approved thresholds and fresh inventory; P2-04 |
+| Gift combinations / cart upsell | Pro | Compatible or complementary recommendations; actual cart context |
+| Recurring weekend or weekly | Pro Max | Timezone-aware weekly schedule |
+| Returning visitor | Pro Max | Only when existing consented visitor context supports classification |
+| First-time visitor | Pro Max | Only when valid context supports classification; otherwise unknown, contextual fallback |
+
+Proposed concurrent active/scheduled campaign configurations: Free 0, Pro 5, Pro Max 25. Count enabled configurations in SCHEDULED or ACTIVE state together; draft/paused/completed records do not consume an active slot. Enforce transactionally at activation and resume. Existing widget, rule, product count and monthly request/event quotas still apply. Campaigns do not create extra widget slots or bypass strategy/template permissions. Pro includes one-time scheduling, basic priority, safe campaign-specific design and basic reports; Pro Max adds recurring schedules, audience targeting, advanced priorities and report comparison. Advanced audience targeting never implies permission to identify shoppers without consent. No automatic upgrades or new fees.
+
+#### 3. Merchant configuration UX
+
+Path: Recommendations > Campaigns. Hide until shipped and enabled. Show list with name, type, status, local start/end, target widgets, effective plan, conflicts and performance. Actions: create, edit draft, duplicate to draft, preview, schedule, pause, resume, cancel and archive completed records. Confirm destructive operations. Do not allow delete of reporting evidence outside retention/privacy policy. Show upcoming campaigns and current effective configuration on widget detail.
+
+Wizard:
+1. Basics: name (1–100 chars), goal/type, optional internal notes (plain text), eligible existing widget(s).
+2. Products & strategy: select eligible strategy, collections/products, exclusions, merchandising goal if installed, fallback.
+3. Audience & placement: all visitors default; Pro Max may select supported visitor segment. Select existing widget placement and eligible market context if available; no unsupported checkout targets.
+4. Design: inherit permanent design by default; optionally override heading and validated template configuration using the existing visual/advanced structured component builder. No raw HTML/JS/CSS/Liquid. Preview desktop/mobile with synthetic or real eligible sample products; no shopper analytics or cart mutations.
+5. Schedule: start/end local date and time, explicit IANA timezone (default shop timezone), one-time or allowed weekly recurrence; priority (1–10, default 5), conflict preview.
+6. Review and schedule: show exact local and UTC boundaries, effective plan/usage, potential overlap, fallback, and what happens at expiry. Explicit confirmation required; save draft if prerequisites absent.
+
+Defaults: draft, all visitors, inherit design/strategy unless changed, priority 5, no recurrence, no automatic price change, restore normal recommendations always. A merchant may choose hide-on-empty instead of normal fallback where meaningful; campaign end always restores baseline, not another saved snapshot. Settings are versioned, validated and searchable.
+
+#### 4. Scheduling and conflict resolution
+
+Use half-open intervals [start_at, end_at), UTC instants plus original local timezone and schedule definition. End must be after start, future end required for activation; default no indefinite campaign. Proposed max single interval 90 days; recurring weekly window bounded by explicit end date and max 90-day horizon initially. Validate local times with IANA timezone library, reject nonexistent DST times; require explicit choice for ambiguous repeated local times. Shop timezone changes do not silently shift saved campaign. Show resulting UTC schedule before save. Revalidate after edits; changes to active campaign create new immutable version effective on save with clear confirmation.
+
+Eligibility at each recommendation request: installed active tenant, verified plan, campaign enabled/current interval, target widget eligible, current request placement/market/audience match, strategy permitted, quota and data/consent gates. Never rely on browser clock or scheduled worker alone. Worker materializes upcoming intervals and updates status/invalidates caches idempotently; request-time authoritative server checks prevent late activation or stale campaigns after end. On worker outage, evaluate bounded current schedule or safely fall back to permanent widget. No unsafe late catch-up. Use UTC boundary and test exact equality.
+
+Overlapping candidates: one winning eligible campaign per widget/context, no unbounded stacking. Sort priority descending, then most recent explicit published version effective time, then stable campaign ID ascending. Show overlap warnings and winner preview before scheduling. Pro basic priority 1–10; Pro Max advanced targeting/priority rules may include specificity only if documented as a deterministic extension, never surprise precedence. Permanent widget rules and hard exclusions/eligibility always win; campaign restrictions further narrow where applicable. If winning campaign yields no eligible candidates or fails prerequisite, use configured normal fallback/hide; do not silently run a lower-priority campaign unless a separately approved explicit policy exists. Campaign end, pause, downgrade or cancellation re-evaluates remaining eligible campaigns; if none, use current permanent widget settings. Do not rewrite base widget configuration.
+
+#### 5. Data, jobs and rendering
+
+Proposed modules app/modules/campaigns/ with schema, schedule, resolver, entitlement service, repository, admin routes and worker. Add tenant-scoped tables:
+- campaigns (shop_id, id, name, status, current_version_id, enabled, created_at, updated_at);
+- campaign_versions (shop_id, campaign_id, version, type, strategy_override, targeting_json, template_override_json, priority, timezone, local_schedule_json, start_at, end_at, effective_at, created_by permitted admin ID if available);
+- campaign_widgets (shop_id, campaign_id, widget_id), unique relationship and composite tenant FKs;
+- campaign_intervals (shop_id, campaign_version_id, start_at, end_at, generation), bounded recurrence materialization, idempotent keys;
+- campaign_daily (shop_id, campaign_id, campaign_version_id, date, widget_id, currency, aggregate metrics and completeness).
+
+Add indexes on tenant, widget, active interval boundaries, version and aggregate date. Reuse existing event/item attribution references with optional campaign/version dimensions; do not duplicate shopper records. Separate status DRAFT/SCHEDULED/ACTIVE/PAUSED/COMPLETED/CANCELLED/ARCHIVED from time-derived effective eligibility. Optimistic config version and transactionally enforced cap. Scheduled jobs carry tenant+campaign+version+boundary idempotency keys, recheck current eligibility before work. Uninstall revokes jobs and data access; retention/redaction applies to linked analytics. Cache includes campaign version and eligibility context, TTL capped at next relevant schedule boundary; purge on pause/cancel/plan/rule/consent/catalog changes. No shared personalized cache.
+
+Campaign resolution precedes candidate generation; reuse existing ranking and trusted renderer. Only validated configuration overrides allowed, no arbitrary executable code or direct theme edits. No campaign can change prices, create discounts, auto-add items, send unsolicited shopper messages or bypass product compatibility. Discount claims require actual localized current variant price and compare-at data. Existing placement rules apply; campaign does not install a theme block. Audience unknown => all-visitors eligible campaign or normal contextual result, never infer identity, fingerprint or treat missing history as first-time proof.
+
+#### 6. Analytics
+
+Show per-campaign/version/widget impressions, accepted clicks, CTR, eligible cart signals, attributed orders/units and verified net line revenue by currency where reliable. Use existing consent gates, deduplication and quota. Signed item references include campaign/version when applicable, with no customer data exposed. Capture campaign at recommendation exposure/click, not infer from order time. Existing attribution window and winning-click policy apply across campaigns; do not count the same line in several campaigns. Orders after campaign ends may be attributed to valid earlier click within defined window; mark recent cohorts incomplete. Reconcile refunds/cancellations. Do not credit baseline fallback to campaign as actual campaign performance; report fallback count separately. No invented revenue or causal uplift. Pro basic campaign overview; Pro Max period/campaign comparison and advanced aggregate filters, subject to reporting caps. Required data access/privacy remains free.
+
+#### 7. Acceptance and documentation
+
+Test timezones, DST ambiguity/nonexistence, UTC boundary, weekly recurrence and end horizon, worker restart/lag, duplicate jobs, overlapping priorities and tie-break, pause/resume, active edit, downgrade, concurrent activation caps, cross-tenant widgets/collections, stale cache, plan and quota checks, no consent/unknown audience, missing data, empty fallback, real price/discount and compatibility, template XSS rejection, no price/theme/cart mutation, analytics dedup and attribution after expiry, refund reconciliation, UI accessibility and direct search/help links. Run two-store dev tests and record actual results. No deployment or release until approved.
+
+Search aliases: campaigns, schedule, holiday, seasonal, flash sale, weekend, clearance, priority, promotion. Register exact setting anchors, plan gates, merchant help and hidden-until-release state. Merchant guide: docs/merchant/CAMPAIGNS.md. Update actual labels/defaults/screenshots and release notes in same change. Task remains unchecked until implementation and verification.
+
+Merchant guide: [docs/merchant/CAMPAIGNS.md](docs/merchant/CAMPAIGNS.md).

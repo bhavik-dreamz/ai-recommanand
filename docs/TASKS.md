@@ -42,6 +42,7 @@ All implementation tasks are unchecked. Steps 1–9 are now documented; there is
 - [ ] P2-02 — Collaborative filtering and stronger preference profiles; consent, density and deletion tests
 - [ ] P2-03 — Advanced bundles, A/B testing and attribution improvements
 - [ ] P2-04 — Smart Merchandising & Profit Optimization per PHASE_2_SMART_MERCHANDISING.md; inventory, business goals, bounded ranking, confidential cost, plan gating, reports and merchant guide (owner-approved Phase 2 scope; no MVP implementation)
+- [ ] P2-05 — Smart Recommendation Campaign Manager per PHASE_2_CAMPAIGN_MANAGER.md; schedules, overlap resolution, widget overrides, entitlements, attribution, search/help and testing (owner-approved Phase 2 scope; no MVP implementation)
 - [ ] P3-01 — Visual/semantic search and predictive models (new design/review)
 - [ ] P3-02 — Eligible checkout/thank-you extensions and approved discounts (new design/review)
 

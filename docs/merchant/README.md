@@ -18,6 +18,8 @@
 
 - [Smart Merchandising](SMART_MERCHANDISING.md) — business goals, inventory and estimated margin settings (Phase 2 planned; not released).
 
+- [Recommendation Campaigns](CAMPAIGNS.md) — scheduling, targeting, design and reports (Phase 2 planned; not released).
+
 ## Quick start (once released)
 
 1. Install the app from its approved listing and open it inside Shopify admin.
